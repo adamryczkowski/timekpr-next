@@ -4,13 +4,17 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "timekpr-next"
-version = "0.5.8"
+version = "0.5.9"
 description = "Keep control of computer usage - screen time managing application"
 readme = "README.md"
 requires-python = ">= 3.12"
 authors = [{ name = "Eduards Bezverhijs" }]
 keywords = ["timekpr", "parental-control", "screen-time", "time-management"]
 license = { text = "GPL-3.0-or-later" }
+
+[project.optional-dependencies]
+# dbus-fast provides modern async D-Bus support (optional, for future migration)
+dbus-fast = ["dbus-fast>=2.0.0"]
 
 [project.urls]
 Homepage = "https://launchpad.net/timekpr-next"
@@ -24,6 +28,7 @@ package-mode = false
 [tool.poetry.group.dev.dependencies]
 prek = "^0.2.27"
 pyright = "^1.1.405"
+dbus-fast = "^2.0.0"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^9.0.0"
