@@ -37,6 +37,11 @@ repos:
         args: [--fix]
       - id: ruff-format
         name: ruff-format
+  - repo: https://github.com/python-poetry/poetry
+    rev: 2.1.3
+    hooks:
+      - id: poetry-check
+        name: poetry check
 
   # =============================================================================
   # Shell/Bash

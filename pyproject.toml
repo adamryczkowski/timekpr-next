@@ -1,0 +1,38 @@
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "timekpr-next"
+version = "0.5.8"
+description = "Keep control of computer usage - screen time managing application"
+readme = "README.md"
+requires-python = ">= 3.9"
+authors = [{ name = "Eduards Bezverhijs" }]
+keywords = ["timekpr", "parental-control", "screen-time", "time-management"]
+license = { text = "GPL-3.0-or-later" }
+
+[project.urls]
+Homepage = "https://launchpad.net/timekpr-next"
+Repository = "https://git.launchpad.net/timekpr-next"
+"Bug Tracker" = "https://bugs.launchpad.net/timekpr-next"
+
+[tool.poetry]
+# Non-package mode: this project is Debian-packaged, not a PyPI package
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+prek = "^0.2.27"
+pyright = "^1.1.405"
+
+[tool.poetry.group.test.dependencies]
+pytest = "^8.3.0"
+coverage = "^7.6.0"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+# Ruff configuration is in ruff.toml
+extend = "ruff.toml"

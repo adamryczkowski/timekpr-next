@@ -4,8 +4,22 @@
 **/.ropeproject/
 **/runtime.tmp/
 
+# Poetry virtual environment
+.venv/
+
 # Ruff cache
 .ruff_cache/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Pytest
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
 
 # Debian build artifacts
 debian/.debhelper/

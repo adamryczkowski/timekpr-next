@@ -28,32 +28,64 @@ install-pipx-dependency name command_name="{{name}}": install-pipx
     fi
     pipx install {{ name }}
 
-# Install prek (pre-commit wrapper) if missing
-[private]
-install-prek: install-pipx
+# Install Poetry if missing (prefers pipx, falls back to user pip in Docker)
+install-poetry:
     #!/usr/bin/env bash
     set -euo pipefail
-    if command -v prek >/dev/null 2>&1; then
+    if command -v poetry >/dev/null 2>&1; then
       exit 0
     fi
-    pipx install prek
+    if [ -f /.dockerenv ] && [ "$(whoami)" != "root" ]; then
+      python3 -m pip install --user poetry
+      if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+        export PATH="$HOME/.local/bin:$PATH"
+      fi
+      exit 0
+    fi
+    just install-pipx-dependency "poetry"
 
-# Install prek hooks into .git/hooks (ensures hooks are fetched)
-install-hooks: install-prek
+# Install project dependencies inside an in-project venv
+[private]
+install-deps: install-poetry
     #!/usr/bin/env bash
     set -euo pipefail
-    prek install --install-hooks
+    # Disable keyring to avoid hangs on systems with misconfigured keyring
+    export POETRY_KEYRING_ENABLED=false
+    # Deactivate any foreign venv to avoid confusion with Poetry's .venv
+    if [ -n "${VIRTUAL_ENV-}" ]; then
+      deactivate || true
+    fi
+    poetry install --with dev,test
 
-# Setup development environment: install prek hooks
-setup: install-hooks
+# Install prek hooks into .git/hooks (ensures hooks are fetched)
+install-hooks: install-deps
+    #!/usr/bin/env bash
+    set -euo pipefail
+    poetry run prek install --install-hooks
+
+# Setup development environment: poetry deps + prek hooks
+setup: install-deps install-hooks
     #!/usr/bin/env bash
     set -euo pipefail
     echo "Setup complete."
 
+# Run unit tests with coverage report
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    poetry run coverage run -m pytest -q
+    poetry run coverage report -m
+
+# Static type checking
+typecheck:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    poetry run pyright
+
 # Run formatting hooks (fixers that modify files)
 
 # Shows a line before each formatter and reports only if files were modified.
-format: install-prek
+format: install-deps
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -63,7 +95,7 @@ format: install-prek
       local extra_args="${2:-}"
       echo "Running $hook_id..."
       local output
-      output=$(prek run "$hook_id" --all-files $extra_args 2>&1) || true
+      output=$(poetry run prek run "$hook_id" --all-files $extra_args 2>&1) || true
       # Check if hook exists
       if echo "$output" | grep -q "No hook with id"; then
         return 0
@@ -93,16 +125,16 @@ validate: format
     #!/usr/bin/env bash
     set -euo pipefail
     echo "==> Running all prek hooks"
-    prek run --all-files
+    poetry run prek run --all-files
 
 # Upgrade prek hooks to their latest versions
 
 # Updates .pre-commit-config.yaml with newest hook versions (pinned to commit hashes)
-upgrade-prek-dependencies: install-prek
+upgrade-prek-dependencies:
     #!/usr/bin/env bash
     set -euo pipefail
     # Use --freeze to pin to commit hashes and avoid mutable tag warnings
-    prek auto-update --freeze
+    poetry run prek auto-update --freeze
 
 # Alias for upgrade-prek-dependencies (legacy name)
 
@@ -112,11 +144,17 @@ alias update-prek := upgrade-prek-dependencies
 
 alias update-pre-commit := upgrade-prek-dependencies
 
-# Clean temporary files
+# Upgrade Poetry dependencies
+
+# Updates pyproject.toml dependencies to their latest compatible versions and regenerates lock file
+upgrade-pip-dependencies:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    poetry update
+
+# Clean build artifacts and temporary files
 clean:
     #!/usr/bin/env bash
     set -euo pipefail
+    rm -rf build/ dist/ .pytest_cache/ .coverage* htmlcov/ .ruff_cache/ .mypy_cache/
     find . -name "__pycache__" -type d -prune -exec rm -rf {} +
-    find . -name "*.pyc" -type f -delete
-    find . -name "*.pyo" -type f -delete
-    rm -rf .ruff_cache/
