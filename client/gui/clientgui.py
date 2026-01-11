@@ -7,6 +7,7 @@ Created on Aug 28, 2018
 import gi
 import os
 import re
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from datetime import datetime, timedelta
@@ -56,14 +57,26 @@ class timekprGUI(object):
         # init about builder
         self._timekprAboutDialogBuilder = Gtk.Builder()
         # get our dialog
-        self._timekprAboutDialogBuilder.add_from_file(os.path.join(self._timekprClientConfig.getTimekprSharedDir(), "client/forms", "about.glade"))
+        self._timekprAboutDialogBuilder.add_from_file(
+            os.path.join(
+                self._timekprClientConfig.getTimekprSharedDir(),
+                "client/forms",
+                "about.glade",
+            )
+        )
         # get main form (to set various runtime things)
         self._timekprAboutDialog = self._timekprAboutDialogBuilder.get_object("timekprAboutDialog")
 
         # init config builder
         self._timekprConfigDialogBuilder = Gtk.Builder()
         # get our dialog
-        self._timekprConfigDialogBuilder.add_from_file(os.path.join(self._timekprClientConfig.getTimekprSharedDir(),  "client/forms", "client.glade"))
+        self._timekprConfigDialogBuilder.add_from_file(
+            os.path.join(
+                self._timekprClientConfig.getTimekprSharedDir(),
+                "client/forms",
+                "client.glade",
+            )
+        )
         # get main form (to set various runtime things)
         self._timekprConfigDialog = self._timekprConfigDialogBuilder.get_object("timekprConfigDialog")
 
@@ -71,7 +84,9 @@ class timekprGUI(object):
         self._timekprConfigDialogBuilder.connect_signals(self)
 
         # set up username (this does not change)
-        self._timekprConfigDialogBuilder.get_object("timekprUsernameLB").set_text("%s (%s)" % (self._userName, pUserNameFull) if pUserNameFull != "" else self._userName)
+        self._timekprConfigDialogBuilder.get_object("timekprUsernameLB").set_text(
+            "%s (%s)" % (self._userName, pUserNameFull) if pUserNameFull != "" else self._userName
+        )
 
         # this sets up columns for days config
         col = Gtk.TreeViewColumn("Day", Gtk.CellRendererText(), text=1)
@@ -104,14 +119,19 @@ class timekprGUI(object):
         self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsApplsTreeview").append_column(col)
 
         # hide PT page by default
-        self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook").get_nth_page(self._timekprPTPageNr).set_visible(False)
+        self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook").get_nth_page(
+            self._timekprPTPageNr
+        ).set_visible(False)
         # hide PT config as well
         self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigPlayTimeGrid").set_visible(False)
 
         # initial config (everything is to the max)
         for i in range(0, 7):
             # set up default limits
-            self._limitConfig[str(i+1)] = {cons.TK_CTRL_LIMITD: None, cons.TK_CTRL_INT: [[None, None, False]]}
+            self._limitConfig[str(i + 1)] = {
+                cons.TK_CTRL_LIMITD: None,
+                cons.TK_CTRL_INT: [[None, None, False]],
+            }
 
         # initialize week and month limits
         self._limitConfig[cons.TK_CTRL_LIMITW] = {cons.TK_CTRL_LIMITW: None}
@@ -121,7 +141,10 @@ class timekprGUI(object):
         # Less than
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_PHLD_LABEL"),
+        )
         rend.connect("edited", self.userTimeEdited)
         col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_LABEL"), rend, text=1)
         col.set_min_width(90)
@@ -130,8 +153,14 @@ class timekprGUI(object):
         # importance
         rend = Gtk.CellRendererCombo()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_NOTIF_CONFIG_IMPORTANCE_PHLD_LABEL"))
-        rend.set_property("model", self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_NOTIF_CONFIG_IMPORTANCE_PHLD_LABEL"),
+        )
+        rend.set_property(
+            "model",
+            self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS"),
+        )
         rend.set_property("text-column", 1)
         rend.set_property("has-entry", False)
         rend.connect("edited", self.userPriorityEdited)
@@ -145,7 +174,10 @@ class timekprGUI(object):
         # Less than
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_PHLD_LABEL"),
+        )
         rend.connect("edited", self.userPlayTimeEdited)
         col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_NOTIF_CONFIG_TIME_LABEL"), rend, text=1)
         col.set_min_width(90)
@@ -154,8 +186,14 @@ class timekprGUI(object):
         # importance
         rend = Gtk.CellRendererCombo()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_NOTIF_CONFIG_IMPORTANCE_PHLD_LABEL"))
-        rend.set_property("model", self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_NOTIF_CONFIG_IMPORTANCE_PHLD_LABEL"),
+        )
+        rend.set_property(
+            "model",
+            self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS"),
+        )
         rend.set_property("text-column", 1)
         rend.set_property("has-entry", False)
         rend.connect("edited", self.userPlayTimePriorityEdited)
@@ -198,10 +236,17 @@ class timekprGUI(object):
         # verify values
         if _HOUR_REGEXP.match(text):
             # calculate seconds
-            secs = min(int(_HOUR_REGEXP.sub(r"\1", text)) * cons.TK_LIMIT_PER_HOUR, cons.TK_LIMIT_PER_DAY)
+            secs = min(
+                int(_HOUR_REGEXP.sub(r"\1", text)) * cons.TK_LIMIT_PER_HOUR,
+                cons.TK_LIMIT_PER_DAY,
+            )
         elif _HOUR_MIN_REGEXP.match(text):
             # calculate seconds
-            secs = min(int(_HOUR_MIN_REGEXP.sub(r"\1", text)) * cons.TK_LIMIT_PER_HOUR + int(_HOUR_MIN_REGEXP.sub(r"\2", text)) * cons.TK_LIMIT_PER_MINUTE, cons.TK_LIMIT_PER_DAY)
+            secs = min(
+                int(_HOUR_MIN_REGEXP.sub(r"\1", text)) * cons.TK_LIMIT_PER_HOUR
+                + int(_HOUR_MIN_REGEXP.sub(r"\2", text)) * cons.TK_LIMIT_PER_MINUTE,
+                cons.TK_LIMIT_PER_DAY,
+            )
 
         # if we could calculate seconds (i.e. entered text is correct)
         if secs is not None:
@@ -232,7 +277,11 @@ class timekprGUI(object):
         # only if priority actuall changed
         if prioBefore != text:
             # find selected value
-            val = [(rVal[0], rVal[1]) for rVal in self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS") if rVal[1] == text]
+            val = [
+                (rVal[0], rVal[1])
+                for rVal in self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS")
+                if rVal[1] == text
+            ]
             # set values
             priolSt[path][2] = val[0][0]
             priolSt[path][3] = val[0][1]
@@ -257,14 +306,20 @@ class timekprGUI(object):
 
     def addNotificationConf(self, pConfType):
         """Add notification interval to the list"""
-        prioSt = self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS")
-        prioTw = self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigTreeView" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigTreeView")
+        prioSt = self._timekprConfigDialogBuilder.get_object(
+            "TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS"
+        )
+        prioTw = self._timekprConfigDialogBuilder.get_object(
+            "TimekprUserNotificationConfigTreeView"
+            if pConfType == "Time"
+            else "TimekprUserPlayTimeNotificationConfigTreeView"
+        )
         prioLen = len(prioSt)
         # add
         addRow = True
 
         # check if the last one is not empty (no need to add more empty rows)
-        if (prioLen > 0 and prioSt[prioLen-1][0] < 0):
+        if prioLen > 0 and prioSt[prioLen - 1][0] < 0:
             addRow = False
         # we can add the row
         if addRow:
@@ -277,9 +332,19 @@ class timekprGUI(object):
     def removeNotificationConf(self, pConfType):
         """Remove notification interval"""
         # defaults
-        prioSt = self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS")
+        prioSt = self._timekprConfigDialogBuilder.get_object(
+            "TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS"
+        )
         # refresh the child
-        (tm, ti) = self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigTreeView" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigTreeView").get_selection().get_selected()
+        (tm, ti) = (
+            self._timekprConfigDialogBuilder.get_object(
+                "TimekprUserNotificationConfigTreeView"
+                if pConfType == "Time"
+                else "TimekprUserPlayTimeNotificationConfigTreeView"
+            )
+            .get_selection()
+            .get_selected()
+        )
         # only if there is smth selected
         elemIdx = tm.get_path(ti)[0] if ti is not None else None
         # only if something is selected
@@ -298,7 +363,9 @@ class timekprGUI(object):
     def sortNotificationConfig(self, pConfType):
         """Sort notification config for ease of use"""
         # element
-        prioSt = self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS")
+        prioSt = self._timekprConfigDialogBuilder.get_object(
+            "TimekprUserNotificationConfigLS" if pConfType == "Time" else "TimekprUserPlayTimeNotificationConfigLS"
+        )
         # sort vairables
         prio = {}
         rIdx = 0
@@ -324,12 +391,21 @@ class timekprGUI(object):
         # final result
         timeStr = None
         if pTime is None:
-            timeStr = _NO_TIME_LABEL_SHORT if pFormatType == "s" else _NO_TIME_LABEL if pFormatType == "t" else _NO_TIME_LIMIT_LABEL
+            timeStr = (
+                _NO_TIME_LABEL_SHORT
+                if pFormatType == "s"
+                else _NO_TIME_LABEL
+                if pFormatType == "t"
+                else _NO_TIME_LIMIT_LABEL
+            )
         else:
             # calculate days
             days = (pTime - cons.TK_DATETIME_START).days
             # calculate hours and mins
-            hrMin = "%s:%s" % (("24" if pFormatType != "f" and days >= 1 else str(pTime.hour)).rjust(2, "0"), str(pTime.minute).rjust(2, "0"))
+            hrMin = "%s:%s" % (
+                ("24" if pFormatType != "f" and days >= 1 else str(pTime.hour)).rjust(2, "0"),
+                str(pTime.minute).rjust(2, "0"),
+            )
             # calculate secs
             secs = str(pTime.second).rjust(2, "0")
             # final composition
@@ -345,19 +421,39 @@ class timekprGUI(object):
     def renewUserConfiguration(self):
         """Update configuration options"""
         # if speech is not supported, we disable and uncheck the box
-        self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").set_sensitive(self._timekprClientConfig.getIsNotificationSpeechSupported())
+        self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").set_sensitive(
+            self._timekprClientConfig.getIsNotificationSpeechSupported()
+        )
         # if sound is not supported by libnotify implementation, we disable and uncheck the box
-        self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").set_sensitive(self._timekprClientConfig.getIsNotificationSoundSupported())
+        self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").set_sensitive(
+            self._timekprClientConfig.getIsNotificationSoundSupported()
+        )
 
         # user config
-        self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").set_active(self._timekprClientConfig.getClientShowLimitNotifications())
-        self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").set_active(self._timekprClientConfig.getClientShowAllNotifications())
-        self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").set_active(self._timekprClientConfig.getClientUseSpeechNotifications())
-        self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").set_active(self._timekprClientConfig.getClientShowSeconds())
-        self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").set_active(self._timekprClientConfig.getClientUseNotificationSound())
-        self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").set_value(self._timekprClientConfig.getClientNotificationTimeout())
-        self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").set_value(self._timekprClientConfig.getClientNotificationTimeoutCritical())
-        self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").set_value(self._timekprClientConfig.getClientLogLevel())
+        self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").set_active(
+            self._timekprClientConfig.getClientShowLimitNotifications()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").set_active(
+            self._timekprClientConfig.getClientShowAllNotifications()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").set_active(
+            self._timekprClientConfig.getClientUseSpeechNotifications()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").set_active(
+            self._timekprClientConfig.getClientShowSeconds()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").set_active(
+            self._timekprClientConfig.getClientUseNotificationSound()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").set_value(
+            self._timekprClientConfig.getClientNotificationTimeout()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").set_value(
+            self._timekprClientConfig.getClientNotificationTimeoutCritical()
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").set_value(
+            self._timekprClientConfig.getClientLogLevel()
+        )
         # priority config
         prioConfSt = self._timekprConfigDialogBuilder.get_object("TimekprNotificationPrioritiesLS")
         # load notification priorities
@@ -366,7 +462,14 @@ class timekprGUI(object):
         for rPrio in self._timekprClientConfig.getClientNotificationLevels():
             # append intervals
             val = [(rVal[0], rVal[1]) for rVal in prioConfSt if rVal[0] == cons.TK_PRIO_LVL_MAP[rPrio[1]]]
-            prioSt.append([rPrio[0], self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=rPrio[0]), "s"), val[0][0], val[0][1]])
+            prioSt.append(
+                [
+                    rPrio[0],
+                    self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=rPrio[0]), "s"),
+                    val[0][0],
+                    val[0][1],
+                ]
+            )
         # sort configd
         self.sortNotificationConfig("Time")
         # load PlayTime notification priorities
@@ -375,7 +478,14 @@ class timekprGUI(object):
         for rPrio in self._timekprClientConfig.getClientPlayTimeNotificationLevels():
             # append intervals
             val = [(rVal[0], rVal[1]) for rVal in prioConfSt if rVal[0] == cons.TK_PRIO_LVL_MAP[rPrio[1]]]
-            prioSt.append([rPrio[0], self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=rPrio[0]), "s"), val[0][0], val[0][1]])
+            prioSt.append(
+                [
+                    rPrio[0],
+                    self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=rPrio[0]), "s"),
+                    val[0][0],
+                    val[0][1],
+                ]
+            )
         # sort config
         self.sortNotificationConfig("PlayTime")
         # verify controls too
@@ -393,11 +503,25 @@ class timekprGUI(object):
             self._timeLeftToday = cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_LEFTD])
             self._timeLeftContinous = cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_LEFT])
             self._timeTrackInactive = True if pTimeInformation[cons.TK_CTRL_TRACK] else False
-            self._timeTimeLimitOverridePT = bool(pTimeInformation[cons.TK_CTRL_PTTLO]) if cons.TK_CTRL_PTTLO in pTimeInformation else False
-            self._timeUnaccountedIntervalsFlagPT = bool(pTimeInformation[cons.TK_CTRL_PTAUH]) if cons.TK_CTRL_PTAUH in pTimeInformation else False
-            self._timeSpentPT = cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_PTSPD]) if cons.TK_CTRL_PTSPD in pTimeInformation else None
-            self._timeLeftPT = cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_PTLPD]) if cons.TK_CTRL_PTLPD in pTimeInformation else None
-            self._timePTActivityCntStr = str(pTimeInformation[cons.TK_CTRL_PTLSTC] if cons.TK_CTRL_PTLSTC in pTimeInformation else 0)
+            self._timeTimeLimitOverridePT = (
+                bool(pTimeInformation[cons.TK_CTRL_PTTLO]) if cons.TK_CTRL_PTTLO in pTimeInformation else False
+            )
+            self._timeUnaccountedIntervalsFlagPT = (
+                bool(pTimeInformation[cons.TK_CTRL_PTAUH]) if cons.TK_CTRL_PTAUH in pTimeInformation else False
+            )
+            self._timeSpentPT = (
+                cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_PTSPD])
+                if cons.TK_CTRL_PTSPD in pTimeInformation
+                else None
+            )
+            self._timeLeftPT = (
+                cons.TK_DATETIME_START + timedelta(seconds=pTimeInformation[cons.TK_CTRL_PTLPD])
+                if cons.TK_CTRL_PTLPD in pTimeInformation
+                else None
+            )
+            self._timePTActivityCntStr = str(
+                pTimeInformation[cons.TK_CTRL_PTLSTC] if cons.TK_CTRL_PTLSTC in pTimeInformation else 0
+            )
 
         # calculate strings to show (and show only those, which have data)
         timeSpentStr = self.formatTimeStr(self._timeSpent)
@@ -407,7 +531,13 @@ class timekprGUI(object):
         timeLeftTodayStr = self.formatTimeStr(self._timeLeftToday)
         timeLeftTotalStr = self.formatTimeStr(self._timeLeftContinous)
         timeSpentPTStr = self.formatTimeStr(self._timeSpentPT)
-        timeLeftPTStr = self.formatTimeStr(self._timeLeftPT if self._timeLeftPT is None else min(self._timeLeftPT, self._timeLeftToday)) if not self._timeTimeLimitOverridePT else _NO_TIME_LABEL
+        timeLeftPTStr = (
+            self.formatTimeStr(
+                self._timeLeftPT if self._timeLeftPT is None else min(self._timeLeftPT, self._timeLeftToday)
+            )
+            if not self._timeTimeLimitOverridePT
+            else _NO_TIME_LABEL
+        )
 
         # sets up stuff
         self._timekprConfigDialogBuilder.get_object("timekprLimitInfoTimeSpeneLB").set_text(timeSpentStr)
@@ -416,12 +546,20 @@ class timekprGUI(object):
         self._timekprConfigDialogBuilder.get_object("timekprLimitInfoTimeInactiveLB").set_text(timeSleepStr)
         self._timekprConfigDialogBuilder.get_object("timekprLimitInfoTimeLeftTodaeLB").set_text(timeLeftTodayStr)
         self._timekprConfigDialogBuilder.get_object("timekprLimitInfoContTimeLefeLB").set_text(timeLeftTotalStr)
-        self._timekprConfigDialogBuilder.get_object("timekprLimitInfoTrackInactiveCB").set_active(self._timeTrackInactive)
-        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoTimeLimitOverrideLB").set_active(self._timeTimeLimitOverridePT)
-        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoUnaccountedIntervalsFlagLB").set_active(self._timeUnaccountedIntervalsFlagPT)
+        self._timekprConfigDialogBuilder.get_object("timekprLimitInfoTrackInactiveCB").set_active(
+            self._timeTrackInactive
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoTimeLimitOverrideLB").set_active(
+            self._timeTimeLimitOverridePT
+        )
+        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoUnaccountedIntervalsFlagLB").set_active(
+            self._timeUnaccountedIntervalsFlagPT
+        )
         self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoTimeSpentTodayLB").set_text(timeSpentPTStr)
         self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoTimeLeftTodayLB").set_text(timeLeftPTStr)
-        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoActivityCountLB").set_text(self._timePTActivityCntStr)
+        self._timekprConfigDialogBuilder.get_object("timekprPTLimitInfoActivityCountLB").set_text(
+            self._timePTActivityCntStr
+        )
 
     def setStatus(self, pStatus):
         """Change status of timekpr"""
@@ -478,18 +616,33 @@ class timekprGUI(object):
             # for the days limits
             elif rKey in ("1", "2", "3", "4", "5", "6", "7"):
                 # get time limit string
-                timeLimitStr = self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=self._limitConfig[rKey][cons.TK_CTRL_LIMITD]) if self._limitConfig[rKey][cons.TK_CTRL_LIMITD] is not None else None, "t")
+                timeLimitStr = self.formatTimeStr(
+                    cons.TK_DATETIME_START + timedelta(seconds=self._limitConfig[rKey][cons.TK_CTRL_LIMITD])
+                    if self._limitConfig[rKey][cons.TK_CTRL_LIMITD] is not None
+                    else None,
+                    "t",
+                )
                 # add limit to the list
-                self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysDaysLS").append([rKey, (cons.TK_DATETIME_START + timedelta(days=int(rKey)-1)).strftime("%A"), "%s" % (timeLimitStr)])
+                self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysDaysLS").append(
+                    [
+                        rKey,
+                        (cons.TK_DATETIME_START + timedelta(days=int(rKey) - 1)).strftime("%A"),
+                        "%s" % (timeLimitStr),
+                    ]
+                )
 
         # current day
-        currDay = datetime.now().isoweekday()-1
+        currDay = datetime.now().isoweekday() - 1
         # calculate day index for scrolling
         dayIdx = 0
         finalDayIdx = None
 
         # PT limits are processed separately due to override detection
-        if cons.TK_CTRL_PTLMT in self._limitConfig and cons.TK_CTRL_PTLST in self._limitConfig and cons.TK_CTRL_PTTLE in self._limitConfig:
+        if (
+            cons.TK_CTRL_PTLMT in self._limitConfig
+            and cons.TK_CTRL_PTLST in self._limitConfig
+            and cons.TK_CTRL_PTTLE in self._limitConfig
+        ):
             # PlayTime
             for rKey in (cons.TK_CTRL_PTLMT, cons.TK_CTRL_PTLST, cons.TK_CTRL_PTTLE):
                 # PT enable
@@ -503,9 +656,20 @@ class timekprGUI(object):
                         # count
                         dayIdx += 1
                         # if override enabled, we do not show limits because that's not meaningful
-                        timeLimitStr = self.formatTimeStr(cons.TK_DATETIME_START + timedelta(seconds=rDay[1]) if not self._timeTimeLimitOverridePT else None, "t")
+                        timeLimitStr = self.formatTimeStr(
+                            cons.TK_DATETIME_START + timedelta(seconds=rDay[1])
+                            if not self._timeTimeLimitOverridePT
+                            else None,
+                            "t",
+                        )
                         # add to the list
-                        self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsDaysLS").append([rDay[0], (cons.TK_DATETIME_START + timedelta(days=int(rDay[0])-1)).strftime("%A"), "%s" % (timeLimitStr)])
+                        self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsDaysLS").append(
+                            [
+                                rDay[0],
+                                (cons.TK_DATETIME_START + timedelta(days=int(rDay[0]) - 1)).strftime("%A"),
+                                "%s" % (timeLimitStr),
+                            ]
+                        )
                         # if alllowed list has current day
                         if currDay == int(rDay[0]) + 1:
                             # index
@@ -515,7 +679,9 @@ class timekprGUI(object):
                     # all activities (source array format: 0 - friendly name, 1 - process name)
                     for rAppl in self._limitConfig[rKey][cons.TK_CTRL_PTLST]:
                         # add process to the list
-                        self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsActsLS").append(["%s" % (rAppl[1] if rAppl[1] != "" else rAppl[0])])
+                        self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsActsLS").append(
+                            ["%s" % (rAppl[1] if rAppl[1] != "" else rAppl[0])]
+                        )
 
         # determine curent day and point to it
         self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysDaysTreeview").set_cursor(currDay)
@@ -524,26 +690,68 @@ class timekprGUI(object):
         if finalDayIdx is not None:
             # scroll to current day
             self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsDaysTreeview").set_cursor(currDay)
-            self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsDaysTreeview").scroll_to_cell(currDay)
+            self._timekprConfigDialogBuilder.get_object("timekprPTAllowedDaysLimitsDaysTreeview").scroll_to_cell(
+                currDay
+            )
 
     def processConfigChanged(self):
         """Determine whether config has been changed and enable / disable apply"""
         # initial
         configChanged = False
         # determine what's changed
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").get_active() != self._timekprClientConfig.getClientShowLimitNotifications()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").get_active() != self._timekprClientConfig.getClientShowAllNotifications()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").get_active() != self._timekprClientConfig.getClientUseSpeechNotifications()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").get_active() != self._timekprClientConfig.getClientShowSeconds()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").get_active() != self._timekprClientConfig.getClientUseNotificationSound()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").get_value_as_int() != self._timekprClientConfig.getClientNotificationTimeout()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").get_value_as_int() != self._timekprClientConfig.getClientNotificationTimeoutCritical()
-        configChanged = configChanged or self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").get_value_as_int() != self._timekprClientConfig.getClientLogLevel()
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").get_active()
+            != self._timekprClientConfig.getClientShowLimitNotifications()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").get_active()
+            != self._timekprClientConfig.getClientShowAllNotifications()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").get_active()
+            != self._timekprClientConfig.getClientUseSpeechNotifications()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").get_active()
+            != self._timekprClientConfig.getClientShowSeconds()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").get_active()
+            != self._timekprClientConfig.getClientUseNotificationSound()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").get_value_as_int()
+            != self._timekprClientConfig.getClientNotificationTimeout()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").get_value_as_int()
+            != self._timekprClientConfig.getClientNotificationTimeoutCritical()
+        )
+        configChanged = (
+            configChanged
+            or self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").get_value_as_int()
+            != self._timekprClientConfig.getClientLogLevel()
+        )
         # interval changes
-        tmpVal = [[rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]] for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS") if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0]
+        tmpVal = [
+            [rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]]
+            for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS")
+            if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0
+        ]
         configChanged = configChanged or self._timekprClientConfig.getClientNotificationLevels() != tmpVal
         # interval changes
-        tmpVal = [[rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]] for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserPlayTimeNotificationConfigLS") if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0]
+        tmpVal = [
+            [rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]]
+            for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserPlayTimeNotificationConfigLS")
+            if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0
+        ]
         configChanged = configChanged or self._timekprClientConfig.getClientPlayTimeNotificationLevels() != tmpVal
 
         # this is it
@@ -589,7 +797,9 @@ class timekprGUI(object):
     def daysChangedSignal(self, evt):
         """Refresh intervals when days change"""
         # refresh the child
-        (tm, ti) = self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysDaysTreeview").get_selection().get_selected()
+        (tm, ti) = (
+            self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysDaysTreeview").get_selection().get_selected()
+        )
         # only if there is smth selected
         if ti is not None:
             # get current seconds
@@ -605,27 +815,49 @@ class timekprGUI(object):
                 # if no intervals
                 if not self._limitConfig[tm.get_value(ti, 0)][cons.TK_CTRL_INT]:
                     # fill in the intervals with empty values
-                    self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append([("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT), ""])
+                    self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
+                        [("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT), ""]
+                    )
                 else:
                     # fill the intervals
                     for r in self._limitConfig[tm.get_value(ti, 0)][cons.TK_CTRL_INT]:
                         # determine which is the current hour
-                        selIdx = idx if r[0] is not None and r[0] <= dts <= r[1] and dtd == tm.get_value(ti, 0) else selIdx
+                        selIdx = (
+                            idx if r[0] is not None and r[0] <= dts <= r[1] and dtd == tm.get_value(ti, 0) else selIdx
+                        )
                         # if we have no data, we fill this up with nothing
                         if r[0] is None or (r[0] == 0 and r[1] == 0):
                             # fill in the intervals with empty values
-                            self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append([("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT), ""])
+                            self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
+                                [
+                                    ("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT),
+                                    "",
+                                ]
+                            )
                         else:
-                            start = (cons.TK_DATETIME_START + timedelta(seconds=r[0]))
-                            end = (cons.TK_DATETIME_START + timedelta(seconds=r[1]))
+                            start = cons.TK_DATETIME_START + timedelta(seconds=r[0])
+                            end = cons.TK_DATETIME_START + timedelta(seconds=r[1])
                             uacc = "∞" if r[2] else ""
                             # fill in the intervals
-                            self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append([("%s:%s - %s:%s") % (str(start.hour).rjust(2, "0"), str(start.minute).rjust(2, "0"), str(end.hour).rjust(2, "0") if r[1] < cons.TK_LIMIT_PER_DAY else "24", str(end.minute).rjust(2, "0")), uacc])
+                            self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
+                                [
+                                    ("%s:%s - %s:%s")
+                                    % (
+                                        str(start.hour).rjust(2, "0"),
+                                        str(start.minute).rjust(2, "0"),
+                                        str(end.hour).rjust(2, "0") if r[1] < cons.TK_LIMIT_PER_DAY else "24",
+                                        str(end.minute).rjust(2, "0"),
+                                    ),
+                                    uacc,
+                                ]
+                            )
                         # count
                         idx += 1
                 # set selection to found row
                 self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsTreeview").set_cursor(selIdx)
-                self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsTreeview").scroll_to_cell(selIdx)
+                self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsTreeview").scroll_to_cell(
+                    selIdx
+                )
 
     def configPageSwitchSignal(self, nb=None, pg=None, pgn=None):
         """Enable or disable apply on page change"""
@@ -635,19 +867,43 @@ class timekprGUI(object):
     def saveUserConfigSignal(self, evt):
         """Save the configuration using config file manager"""
         # get config, set config to manager and save it
-        self._timekprClientConfig.setClientShowLimitNotifications(self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").get_active())
-        self._timekprClientConfig.setClientShowAllNotifications(self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").get_active())
-        self._timekprClientConfig.setClientUseSpeechNotifications(self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").get_active())
-        self._timekprClientConfig.setClientShowSeconds(self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").get_active())
-        self._timekprClientConfig.setClientUseNotificationSound(self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").get_active())
-        self._timekprClientConfig.setClientNotificationTimeout(self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").get_value_as_int())
-        self._timekprClientConfig.setClientNotificationTimeoutCritical(self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").get_value_as_int())
-        self._timekprClientConfig.setClientLogLevel(self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").get_value_as_int())
+        self._timekprClientConfig.setClientShowLimitNotifications(
+            self._timekprConfigDialogBuilder.get_object("timekprLimitChangeNotifCB").get_active()
+        )
+        self._timekprClientConfig.setClientShowAllNotifications(
+            self._timekprConfigDialogBuilder.get_object("timekprShowAllNotifCB").get_active()
+        )
+        self._timekprClientConfig.setClientUseSpeechNotifications(
+            self._timekprConfigDialogBuilder.get_object("timekprUseSpeechNotifCB").get_active()
+        )
+        self._timekprClientConfig.setClientShowSeconds(
+            self._timekprConfigDialogBuilder.get_object("timekprShowSecondsCB").get_active()
+        )
+        self._timekprClientConfig.setClientUseNotificationSound(
+            self._timekprConfigDialogBuilder.get_object("timekprUseNotificationSoundCB").get_active()
+        )
+        self._timekprClientConfig.setClientNotificationTimeout(
+            self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutSB").get_value_as_int()
+        )
+        self._timekprClientConfig.setClientNotificationTimeoutCritical(
+            self._timekprConfigDialogBuilder.get_object("timekprNotificationTimeoutCriticalSB").get_value_as_int()
+        )
+        self._timekprClientConfig.setClientLogLevel(
+            self._timekprConfigDialogBuilder.get_object("timekprLogLevelSB").get_value_as_int()
+        )
         # save notification priorities
-        tmpVal = [[rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]] for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS") if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0]
+        tmpVal = [
+            [rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]]
+            for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigLS")
+            if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0
+        ]
         self._timekprClientConfig.setClientNotificationLevels(tmpVal)
         # save PlayTime notification priorities
-        tmpVal = [[rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]] for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserPlayTimeNotificationConfigLS") if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0]
+        tmpVal = [
+            [rVal[0], cons.TK_PRIO_LVL_MAP[rVal[2]]]
+            for rVal in self._timekprConfigDialogBuilder.get_object("TimekprUserPlayTimeNotificationConfigLS")
+            if rVal[2] in cons.TK_PRIO_LVL_MAP and rVal[0] > 0
+        ]
         self._timekprClientConfig.setClientPlayTimeNotificationLevels(tmpVal)
 
         # save config
@@ -670,11 +926,17 @@ class timekprGUI(object):
 
     def isPlayTimeAccountingInfoEnabled(self):
         """Whether PlayTime controls are enabled"""
-        return self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook").get_nth_page(self._timekprPTPageNr).get_visible()
+        return (
+            self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook")
+            .get_nth_page(self._timekprPTPageNr)
+            .get_visible()
+        )
 
     def setPlayTimeAccountingInfoEnabled(self, pState):
         """Whether PlayTime controls are enabled"""
         # enable page
-        self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook").get_nth_page(self._timekprPTPageNr).set_visible(pState)
+        self._timekprConfigDialogBuilder.get_object("timekprConfigNotebook").get_nth_page(
+            self._timekprPTPageNr
+        ).set_visible(pState)
         # enable config
         self._timekprConfigDialogBuilder.get_object("TimekprUserNotificationConfigPlayTimeGrid").set_visible(pState)

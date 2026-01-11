@@ -3,3 +3,14 @@
 *.py[cod]
 **/.ropeproject/
 **/runtime.tmp/
+
+# Ruff cache
+.ruff_cache/
+
+# Debian build artifacts
+debian/.debhelper/
+debian/files
+debian/*.debhelper.log
+debian/*.debhelper
+debian/*.substvars
+debian/timekpr-next/

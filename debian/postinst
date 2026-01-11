@@ -10,16 +10,14 @@ TK_UNIT_DIR="/lib/systemd/system"
 TK_UNIT_DIR_PREFIXES="/usr"
 
 # we need to take into account the various directory configs
-for R_PREF in ${TK_UNIT_DIR_PREFIXES};
-do
-    # alternatives exist
-    if [ -d "${R_PREF}${TK_UNIT_DIR}" ];
-    then
-        # assign additional prefix
-        TK_UNIT_DIR="${R_PREF}${TK_UNIT_DIR}"
-        # this is it
-        break
-    fi
+for R_PREF in ${TK_UNIT_DIR_PREFIXES}; do
+	# alternatives exist
+	if [ -d "${R_PREF}${TK_UNIT_DIR}" ]; then
+		# assign additional prefix
+		TK_UNIT_DIR="${R_PREF}${TK_UNIT_DIR}"
+		# this is it
+		break
+	fi
 done
 
 # final unit
@@ -30,24 +28,21 @@ echo "Checking and/or adding timekpr group to access functionality without super
 groupadd -g 2000 timekpr 2>/dev/null || true
 
 # remove compiled python units (may interfere with python versions)
-for R_DIR in ${TK_DIR};
-do
-    # if compiled units exist, remove them
-    if [ -d "${R_DIR}" ];
-    then
-        # remove compiled
-        echo "Cleaning up Timekpr-nExT compiled units"
-        find "${R_DIR}" -type d -name '__pycache__' -exec rm -rf {} \; -prune
-        find "${R_DIR}" -type f -iname '*.pyc' -exec rm {} \;
-    fi
+for R_DIR in ${TK_DIR}; do
+	# if compiled units exist, remove them
+	if [ -d "${R_DIR}" ]; then
+		# remove compiled
+		echo "Cleaning up Timekpr-nExT compiled units"
+		find "${R_DIR}" -type d -name '__pycache__' -exec rm -rf {} \; -prune
+		find "${R_DIR}" -type f -iname '*.pyc' -exec rm {} \;
+	fi
 done
 
 # previously we installed unit into /etc, we need to take care of it
 TK_OBSOLETE_UNIT="/etc/systemd/system/${TK_UNIT_NAME}"
-if [ -f "${TK_OBSOLETE_UNIT}" ];
-then
-    echo "Removing obsolete Timekpr-nExT systemd unit"
-    rm "${TK_OBSOLETE_UNIT}"
+if [ -f "${TK_OBSOLETE_UNIT}" ]; then
+	echo "Removing obsolete Timekpr-nExT systemd unit"
+	rm "${TK_OBSOLETE_UNIT}"
 fi
 
 # enable service by default and start it
@@ -65,17 +60,15 @@ echo "Starting Timekpr-nExT"
 systemctl restart timekpr
 
 # update gtk icon cache (if utility exists)
-which gtk-update-icon-cache > /dev/null 2>&1
+which gtk-update-icon-cache >/dev/null 2>&1
 # utility exists, update cache
-if [ $? -eq 0 ];
-then
-    # determine whether cache exists and choose particular args for that
-    if [ -f /usr/share/icons/hicolor/icon-theme.cache ];
-    then
-        ICOARGS="-fv"
-    else
-        ICOARGS="-f"
-    fi
-    echo "Update icon cache"
-    touch --no-create /usr/share/icons/hicolor && gtk-update-icon-cache ${ICOARGS} /usr/share/icons/hicolor
+if [ $? -eq 0 ]; then
+	# determine whether cache exists and choose particular args for that
+	if [ -f /usr/share/icons/hicolor/icon-theme.cache ]; then
+		ICOARGS="-fv"
+	else
+		ICOARGS="-f"
+	fi
+	echo "Update icon cache"
+	touch --no-create /usr/share/icons/hicolor && gtk-update-icon-cache ${ICOARGS} /usr/share/icons/hicolor
 fi

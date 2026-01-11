@@ -1,0 +1,25 @@
+# Ruff configuration for Timekpr-nExT
+# See https://docs.astral.sh/ruff/configuration/
+
+# Target Python version
+target-version = "py39"
+
+# Line length
+line-length = 120
+
+[lint]
+# Rules to ignore
+ignore = [
+  # E402: Module level import not at top of file
+  # Required for GTK/GI projects where gi.require_version() must be called before imports
+  "E402",
+  # E722: Do not use bare `except`
+  # Existing code style in this project
+  "E722",
+  # F841: Local variable is assigned to but never used
+  # Existing code style in this project
+  "F841",
+]
+
+# Exclude directories
+exclude = [".git", "__pycache__", "debian", ".ruff_cache"]

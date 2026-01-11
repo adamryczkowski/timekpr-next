@@ -44,7 +44,11 @@ class timekprUserLoginManager(object):
         self._connectionRetryCount += 1
         # if there was a connection before, give a big fat warning
         if self._login1ManagerInterface is not None:
-            log.log(cons.TK_LOG_LEVEL_INFO, "IMPORTANT WARNING: connection to DBUS was lost, trying to establish it again, retry %i" % (self._connectionRetryCount))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "IMPORTANT WARNING: connection to DBUS was lost, trying to establish it again, retry %i"
+                % (self._connectionRetryCount),
+            )
 
         try:
             log.log(cons.TK_LOG_LEVEL_DEBUG, "getting login1 object on DBUS")
@@ -69,7 +73,10 @@ class timekprUserLoginManager(object):
             # reset retries
             self._connectionRetryCount = 0
         except Exception as exc:
-            log.log(cons.TK_LOG_LEVEL_INFO, "ERROR: error getting DBUS login manager: %s" % (exc))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "ERROR: error getting DBUS login manager: %s" % (exc),
+            )
             # reset connections
             self._login1ManagerInterface = None
             self._login1Object = None
@@ -113,7 +120,11 @@ class timekprUserLoginManager(object):
         # loop through all users
         for rUser in loggedInUsersDBUS:
             # set up dict for every user
-            loggedInUsers[str(rUser[1])] = {cons.TK_CTRL_UID: str(int(rUser[0])), cons.TK_CTRL_UNAME: str(rUser[1]), cons.TK_CTRL_UPATH: str(rUser[2])}
+            loggedInUsers[str(rUser[1])] = {
+                cons.TK_CTRL_UID: str(int(rUser[0])),
+                cons.TK_CTRL_UNAME: str(rUser[1]),
+                cons.TK_CTRL_UPATH: str(rUser[2]),
+            }
 
         # in case debug
         if not pSilent and log.isDebugEnabled():
@@ -186,10 +197,22 @@ class timekprUserLoginManager(object):
                 misc.measureDBUSTimeElapsed(pStop=True, pDbusIFName=cons.TK_DBUS_SESSION_OBJECT)
 
                 # add user session to return list
-                userSessions.append({"sessionId": str(rUserSession[0]), "sessionPath": str(rUserSession[1]), "type": sessionType, "vtnr": sessionVTNr, "seat": sessionSeat, "state": sessionState})
+                userSessions.append(
+                    {
+                        "sessionId": str(rUserSession[0]),
+                        "sessionPath": str(rUserSession[1]),
+                        "type": sessionType,
+                        "vtnr": sessionVTNr,
+                        "seat": sessionSeat,
+                        "state": sessionState,
+                    }
+                )
             except Exception as exc:
-                log.log(cons.TK_LOG_LEVEL_INFO, "ERROR: error getting session properties for session \"%s\" DBUS: %s" % (str(rUserSession[1]), exc))
-            
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'ERROR: error getting session properties for session "%s" DBUS: %s' % (str(rUserSession[1]), exc),
+                )
+
             # free
             del login1SessionInterface, login1SessionObject
 
@@ -217,7 +240,11 @@ class timekprUserLoginManager(object):
                     # try to determine if we found one (according to "3.278 Portable Filename Character Set" additional symbols are ._-)
                     for rSymb in (".", "_", "-"):
                         # check for name
-                        if "%s%s" % (rSymb, rLMan) in pUserName or "%s%s%s" % (rSymb, rLMan, rSymb) in pUserName or "%s%s" % (rLMan, rSymb) in pUserName:
+                        if (
+                            "%s%s" % (rSymb, rLMan) in pUserName
+                            or "%s%s%s" % (rSymb, rLMan, rSymb) in pUserName
+                            or "%s%s" % (rLMan, rSymb) in pUserName
+                        ):
                             # we found one
                             loginManager = pUserName
                             # first match is ok
@@ -228,7 +255,10 @@ class timekprUserLoginManager(object):
                 # advance counter
                 self._loginManagerVTNrRetries += 1
                 # log
-                log.log(cons.TK_LOG_LEVEL_DEBUG, "INFO: searching for login manager (%s) VTNr" % (pUserName))
+                log.log(
+                    cons.TK_LOG_LEVEL_DEBUG,
+                    "INFO: searching for login manager (%s) VTNr" % (pUserName),
+                )
                 # VTNr (default)
                 loginSessionVTNr = None
                 # get user session list
@@ -246,16 +276,25 @@ class timekprUserLoginManager(object):
                     # return VTNr
                     self._loginManagerVTNr = loginSessionVTNr
                     # seat is found
-                    log.log(cons.TK_LOG_LEVEL_INFO, "INFO: login manager (%s) TTY found: %s" % (pUserName, self._loginManagerVTNr))
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        "INFO: login manager (%s) TTY found: %s" % (pUserName, self._loginManagerVTNr),
+                    )
             else:
                 # log
-                log.log(cons.TK_LOG_LEVEL_DEBUG, "INFO: searching for login manager, user (%s) does not look like one" % (pUserName))
+                log.log(
+                    cons.TK_LOG_LEVEL_DEBUG,
+                    "INFO: searching for login manager, user (%s) does not look like one" % (pUserName),
+                )
         # in case we tried hard
         elif self._loginManagerVTNr is None and self._loginManagerVTNrRetries == cons.TK_MAX_RETRIES:
             # advance counter (so we never get here again)
             self._loginManagerVTNrRetries += 1
             # seat is NOT found and we'll not try to find it anymore
-            log.log(cons.TK_LOG_LEVEL_INFO, "INFO: login manager (%s) TTY is NOT found, giving up until restart" % (pUserName))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "INFO: login manager (%s) TTY is NOT found, giving up until restart" % (pUserName),
+            )
 
     def switchTTY(self, pSeatId, pForce):
         """Swith TTY for login screen"""
@@ -263,7 +302,10 @@ class timekprUserLoginManager(object):
         willSwitchTTY = True
         # switch to right TTY (if needed)
         if self._loginManagerVTNr is None:
-            log.log(cons.TK_LOG_LEVEL_INFO, "INFO: switching TTY is not possible, login manager TTY was not found")
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "INFO: switching TTY is not possible, login manager TTY was not found",
+            )
             willSwitchTTY = False
         elif pSeatId is not None and pSeatId != "":
             # get all necessary objects from DBUS to switch the TTY
@@ -273,17 +315,26 @@ class timekprUserLoginManager(object):
             except Exception as exc:
                 # cannot switch as we can't get seat
                 willSwitchTTY = False
-                log.log(cons.TK_LOG_LEVEL_INFO, "ERROR: error getting seat (%s) from DBUS: %s" % (str(pSeatId), exc))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    "ERROR: error getting seat (%s) from DBUS: %s" % (str(pSeatId), exc),
+                )
 
             # only if we got the seat
             if willSwitchTTY:
                 # seat object processing
                 login1SeatObject = self._timekprBus.get_object(cons.TK_DBUS_L1_OBJECT, seat)
                 login1SeatInterface = dbus.Interface(login1SeatObject, cons.TK_DBUS_SEAT_OBJECT)
-                log.log(cons.TK_LOG_LEVEL_INFO, "INFO:%s switching TTY to %s" % (" (forced)" if pForce else "", self._loginManagerVTNr))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    "INFO:%s switching TTY to %s" % (" (forced)" if pForce else "", self._loginManagerVTNr),
+                )
                 # finally switching the TTY
                 if cons.TK_DEV_ACTIVE:
-                    log.log(cons.TK_LOG_LEVEL_INFO, "DEVELOPMENT ACTIVE, not switching my sessions, sorry...")
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        "DEVELOPMENT ACTIVE, not switching my sessions, sorry...",
+                    )
                 else:
                     # finally switching the TTY
                     login1SeatInterface.SwitchTo(self._loginManagerVTNr)
@@ -305,7 +356,10 @@ class timekprUserLoginManager(object):
     def terminateUserSessions(self, pUserName, pUserPath, pTimekprConfig, pRestrictionType):
         """Terminate user sessions"""
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "start terminateUserSessions")
-        log.log(cons.TK_LOG_LEVEL_DEBUG, "inspecting \"%s\" userpath \"%s\" sessions" % (pUserName, pUserPath))
+        log.log(
+            cons.TK_LOG_LEVEL_DEBUG,
+            'inspecting "%s" userpath "%s" sessions' % (pUserName, pUserPath),
+        )
 
         # get user session list
         userSessionList = self.getUserSessionList(pUserName, pUserPath)
@@ -317,30 +371,69 @@ class timekprUserLoginManager(object):
         # go through all user sessions
         for rUserSession in userSessionList:
             # if we support this session type and it is not specifically excluded, only then we kill it
-            if rUserSession["type"] in pTimekprConfig.getTimekprSessionsCtrl() and rUserSession["type"] not in pTimekprConfig.getTimekprSessionsExcl():
-                log.log(cons.TK_LOG_LEVEL_INFO, "(delayed 0.1 sec) killing \"%s\" session \"%s\" (%s, %s)" % (pUserName, rUserSession["sessionPath"], rUserSession["sessionId"], rUserSession["type"]))
+            if (
+                rUserSession["type"] in pTimekprConfig.getTimekprSessionsCtrl()
+                and rUserSession["type"] not in pTimekprConfig.getTimekprSessionsExcl()
+            ):
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    '(delayed 0.1 sec) killing "%s" session "%s" (%s, %s)'
+                    % (
+                        pUserName,
+                        rUserSession["sessionPath"],
+                        rUserSession["sessionId"],
+                        rUserSession["type"],
+                    ),
+                )
                 # killing time
                 if cons.TK_DEV_ACTIVE:
-                    log.log(cons.TK_LOG_LEVEL_INFO, "DEVELOPMENT ACTIVE, not killing myself, sorry...")
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        "DEVELOPMENT ACTIVE, not killing myself, sorry...",
+                    )
                 elif pRestrictionType == cons.TK_CTRL_RES_K:
-                    GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.KillSession, rUserSession["sessionId"], "all", signal.SIGTERM)
+                    GLib.timeout_add_seconds(
+                        0.1,
+                        self._login1ManagerInterface.KillSession,
+                        rUserSession["sessionId"],
+                        "all",
+                        signal.SIGTERM,
+                    )
                 else:
-                    GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.TerminateSession, rUserSession["sessionId"])
+                    GLib.timeout_add_seconds(
+                        0.1,
+                        self._login1ManagerInterface.TerminateSession,
+                        rUserSession["sessionId"],
+                    )
                 # get last seat
-                lastSeat = rUserSession["seat"] if rUserSession["seat"] is not None and rUserSession["seat"] != "" and rUserSession["vtnr"] is not None and rUserSession["vtnr"] != "" and self._loginManagerVTNr != rUserSession["vtnr"] else lastSeat
+                lastSeat = (
+                    rUserSession["seat"]
+                    if rUserSession["seat"] is not None
+                    and rUserSession["seat"] != ""
+                    and rUserSession["vtnr"] is not None
+                    and rUserSession["vtnr"] != ""
+                    and self._loginManagerVTNr != rUserSession["vtnr"]
+                    else lastSeat
+                )
                 # determine whether user is active
                 userActive = userActive or rUserSession["state"] == "active"
                 # count sessions to kill
                 sessionsToKill += 1
             else:
-                log.log(cons.TK_LOG_LEVEL_INFO, "saving \"%s\" session %s (%s)" % (pUserName, rUserSession["sessionPath"], rUserSession["type"]))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'saving "%s" session %s (%s)' % (pUserName, rUserSession["sessionPath"], rUserSession["type"]),
+                )
 
         # kill leftover processes (if we are killing smth)
         if sessionsToKill > 0 and userActive and lastSeat is not None:
             # timeout
             tmo = cons.TK_POLLTIME - 1
             # switch TTY
-            log.log(cons.TK_LOG_LEVEL_INFO, "scheduling a TTY switch sequence after %i seconds" % (tmo))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "scheduling a TTY switch sequence after %i seconds" % (tmo),
+            )
             # schedule a switch
             GLib.timeout_add_seconds(tmo, self.switchTTY, lastSeat, False)
         else:
@@ -351,7 +444,10 @@ class timekprUserLoginManager(object):
             # timeout
             tmo = cons.TK_POLLTIME * 2 + 1
             # dispatch a killer for leftovers
-            log.log(cons.TK_LOG_LEVEL_INFO, "dipatching a killer for leftover processes after %i seconds" % (tmo))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "dipatching a killer for leftover processes after %i seconds" % (tmo),
+            )
             # schedule leftover processes to be killed (it's rather sophisticated killing and checks whether we need to kill gui or terminal processes)
             GLib.timeout_add_seconds(tmo, misc.killLeftoverUserProcesses, pUserName, pTimekprConfig)
 
@@ -361,16 +457,28 @@ class timekprUserLoginManager(object):
         """Suspend computer"""
         # only if we are not in DEV mode
         if cons.TK_DEV_ACTIVE:
-            log.log(cons.TK_LOG_LEVEL_INFO, "DEVELOPMENT ACTIVE, not suspending myself, sorry...")
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "DEVELOPMENT ACTIVE, not suspending myself, sorry...",
+            )
         else:
-            log.log(cons.TK_LOG_LEVEL_DEBUG, "start suspendComputer in the name of \"%s\"" % (pUserName))
+            log.log(
+                cons.TK_LOG_LEVEL_DEBUG,
+                'start suspendComputer in the name of "%s"' % (pUserName),
+            )
             GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.Suspend, False)
 
     def shutdownComputer(self, pUserName):
         """Shutdown computer"""
         # only if we are not in DEV mode
         if cons.TK_DEV_ACTIVE:
-            log.log(cons.TK_LOG_LEVEL_INFO, "DEVELOPMENT ACTIVE, not issuing shutdown for myself, sorry...")
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "DEVELOPMENT ACTIVE, not issuing shutdown for myself, sorry...",
+            )
         else:
-            log.log(cons.TK_LOG_LEVEL_DEBUG, "start shutdownComputer in the name of \"%s\"" % (pUserName))
+            log.log(
+                cons.TK_LOG_LEVEL_DEBUG,
+                'start shutdownComputer in the name of "%s"' % (pUserName),
+            )
             GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.PowerOff, False)

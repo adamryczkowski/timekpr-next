@@ -121,15 +121,34 @@ class timekprUserConfigurationProcessor(object):
             if str(rHour) in allowedHours:
                 # for current hour we have to take care of time in progress at the moment
                 if rHour == dtn.hour:
-                    availableSeconds += max((max(allowedHours[str(rHour)][cons.TK_CTRL_EMIN], dtn.minute) - max(allowedHours[str(rHour)][cons.TK_CTRL_SMIN], dtn.minute)) * 60 - dtn.second, 0)
+                    availableSeconds += max(
+                        (
+                            max(allowedHours[str(rHour)][cons.TK_CTRL_EMIN], dtn.minute)
+                            - max(allowedHours[str(rHour)][cons.TK_CTRL_SMIN], dtn.minute)
+                        )
+                        * 60
+                        - dtn.second,
+                        0,
+                    )
                 # for the rest of hours, current secs and mins are not important
                 else:
-                    availableSeconds += ((allowedHours[str(rHour)][cons.TK_CTRL_EMIN] - allowedHours[str(rHour)][cons.TK_CTRL_SMIN]) * 60)
+                    availableSeconds += (
+                        allowedHours[str(rHour)][cons.TK_CTRL_EMIN] - allowedHours[str(rHour)][cons.TK_CTRL_SMIN]
+                    ) * 60
         # calculate available seconds from todays limit
         if currDay in allowedWeekDays:
             availableSecondsAlt = allowedWeekDayLimits[allowedWeekDays.index(currDay)]
         # calculate how much is actually left (from intervals left, time spent and available as well as max that's possible to have)
-        availableSeconds = max(min(min(availableSeconds, availableSecondsAlt - self._timekprUserControl.getUserTimeSpentBalance()), cons.TK_LIMIT_PER_DAY), 0)
+        availableSeconds = max(
+            min(
+                min(
+                    availableSeconds,
+                    availableSecondsAlt - self._timekprUserControl.getUserTimeSpentBalance(),
+                ),
+                cons.TK_LIMIT_PER_DAY,
+            ),
+            0,
+        )
 
         # available seconds
         return availableSeconds
@@ -161,7 +180,13 @@ class timekprUserConfigurationProcessor(object):
             if currDay in allowedWeekDays:
                 availableSeconds = allowedWeekDayLimits[allowedWeekDays.index(currDay)]
             # calculate how much is actually left (from intervals left, time spent and avilable as well as max that's possible to have)
-            availableSeconds = max(min(availableSeconds - self._timekprUserControl.getUserPlayTimeSpentBalance(), cons.TK_LIMIT_PER_DAY), 0)
+            availableSeconds = max(
+                min(
+                    availableSeconds - self._timekprUserControl.getUserPlayTimeSpentBalance(),
+                    cons.TK_LIMIT_PER_DAY,
+                ),
+                0,
+            )
 
         # available seconds
         return availableSeconds
@@ -202,13 +227,23 @@ class timekprUserConfigurationProcessor(object):
                         if rDay != "":
                             # fill up hours
                             allowedHours = self._timekprUserConfig.getUserAllowedHours(rDay)
-                            userConfigurationStore["%s_%s" % (param, rDay)] = allowedHours if len(allowedHours) > 0 else dbus.Dictionary(signature="sv")
+                            userConfigurationStore["%s_%s" % (param, rDay)] = (
+                                allowedHours if len(allowedHours) > 0 else dbus.Dictionary(signature="sv")
+                            )
                     # allowed week days
                     allowedWeekDays = self._timekprUserConfig.getUserAllowedWeekdays()
-                    userConfigurationStore["ALLOWED_WEEKDAYS"] = list(map(dbus.String, allowedWeekDays)) if len(allowedWeekDays) > 0 else dbus.Array(signature="s")
+                    userConfigurationStore["ALLOWED_WEEKDAYS"] = (
+                        list(map(dbus.String, allowedWeekDays))
+                        if len(allowedWeekDays) > 0
+                        else dbus.Array(signature="s")
+                    )
                     # limits per week days
                     allowedWeekDayLimits = self._timekprUserConfig.getUserLimitsPerWeekdays()
-                    userConfigurationStore["LIMITS_PER_WEEKDAYS"] = list(map(dbus.Int32, allowedWeekDayLimits)) if len(allowedWeekDayLimits) > 0 else dbus.Array(signature="i")
+                    userConfigurationStore["LIMITS_PER_WEEKDAYS"] = (
+                        list(map(dbus.Int32, allowedWeekDayLimits))
+                        if len(allowedWeekDayLimits) > 0
+                        else dbus.Array(signature="i")
+                    )
                     # track inactive
                     userConfigurationStore["TRACK_INACTIVE"] = self._timekprUserConfig.getUserTrackInactive()
                     # hide icon
@@ -218,7 +253,9 @@ class timekprUserConfigurationProcessor(object):
                     # add wake up intervals if type is wake
                     if userConfigurationStore["LOCKOUT_TYPE"] == cons.TK_CTRL_RES_W:
                         # wake up intervals
-                        userConfigurationStore["WAKEUP_HOUR_INTERVAL"] = ";".join(self._timekprUserConfig.getUserWakeupHourInterval())
+                        userConfigurationStore["WAKEUP_HOUR_INTERVAL"] = ";".join(
+                            self._timekprUserConfig.getUserWakeupHourInterval()
+                        )
                     # limit per week
                     userConfigurationStore["LIMIT_PER_WEEK"] = self._timekprUserConfig.getUserWeekLimit()
                     # limit per month
@@ -226,18 +263,32 @@ class timekprUserConfigurationProcessor(object):
                     # ## PlayTime config (if enabled) ##
                     userConfigurationStore["PLAYTIME_ENABLED"] = self._timekprUserConfig.getUserPlayTimeEnabled()
                     # PlayTime override enabled
-                    userConfigurationStore["PLAYTIME_LIMIT_OVERRIDE_ENABLED"] = self._timekprUserConfig.getUserPlayTimeOverrideEnabled()
+                    userConfigurationStore["PLAYTIME_LIMIT_OVERRIDE_ENABLED"] = (
+                        self._timekprUserConfig.getUserPlayTimeOverrideEnabled()
+                    )
                     # PlayTime allowed during unaccounted intervals
-                    userConfigurationStore["PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED"] = self._timekprUserConfig.getUserPlayTimeUnaccountedIntervalsEnabled()
+                    userConfigurationStore["PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED"] = (
+                        self._timekprUserConfig.getUserPlayTimeUnaccountedIntervalsEnabled()
+                    )
                     # PlayTime allowed week days
                     allowedWeekDays = self._timekprUserConfig.getUserPlayTimeAllowedWeekdays()
-                    userConfigurationStore["PLAYTIME_ALLOWED_WEEKDAYS"] = list(map(dbus.String, allowedWeekDays)) if len(allowedWeekDays) > 0 else dbus.Array(signature="s")
+                    userConfigurationStore["PLAYTIME_ALLOWED_WEEKDAYS"] = (
+                        list(map(dbus.String, allowedWeekDays))
+                        if len(allowedWeekDays) > 0
+                        else dbus.Array(signature="s")
+                    )
                     # PlayTime limits per week days
                     allowedWeekDayLimits = self._timekprUserConfig.getUserPlayTimeLimitsPerWeekdays()
-                    userConfigurationStore["PLAYTIME_LIMITS_PER_WEEKDAYS"] = list(map(dbus.Int32, allowedWeekDayLimits)) if len(allowedWeekDayLimits) > 0 else dbus.Array(signature="i")
+                    userConfigurationStore["PLAYTIME_LIMITS_PER_WEEKDAYS"] = (
+                        list(map(dbus.Int32, allowedWeekDayLimits))
+                        if len(allowedWeekDayLimits) > 0
+                        else dbus.Array(signature="i")
+                    )
                     # PlayTime activities
                     playTimeActivities = self._timekprUserConfig.getUserPlayTimeActivities()
-                    userConfigurationStore["PLAYTIME_ACTIVITIES"] = playTimeActivities if len(playTimeActivities) > 0 else dbus.Array(signature="aas")
+                    userConfigurationStore["PLAYTIME_ACTIVITIES"] = (
+                        playTimeActivities if len(playTimeActivities) > 0 else dbus.Array(signature="aas")
+                    )
 
                 # this goes for full and saved info
                 if pInfoLvl in (cons.TK_CL_INF_FULL, cons.TK_CL_INF_SAVED):
@@ -258,7 +309,9 @@ class timekprUserConfigurationProcessor(object):
                     # time available today
                     userConfigurationStore["TIME_LEFT_DAY"] = self.calculateTimeAvailableFromSavedConfiguration()
                     # PlayTime left
-                    userConfigurationStore["PLAYTIME_LEFT_DAY"] = self.calculatePlayTimeAvailableFromSavedConfiguration()
+                    userConfigurationStore["PLAYTIME_LEFT_DAY"] = (
+                        self.calculatePlayTimeAvailableFromSavedConfiguration()
+                    )
                     # PlayTime spent
                     userConfigurationStore["PLAYTIME_SPENT_DAY"] = self._timekprUserControl.getUserPlayTimeSpentDay()
 
@@ -295,7 +348,7 @@ class timekprUserConfigurationProcessor(object):
                         tmp = int(rDay)
                         # only if day is in proper interval
                         if rDay not in cons.TK_ALLOWED_WEEKDAYS:
-                            tmp = 1/0
+                            tmp = 1 / 0
                         else:
                             days.append(tmp)
             except Exception:
@@ -336,7 +389,7 @@ class timekprUserConfigurationProcessor(object):
         # pre-check day number
         if pDayNumber is not None:
             # check
-            for i in range(1, 7+1):
+            for i in range(1, 7 + 1):
                 if pDayNumber == str(i):
                     isDayNumberValid = True
                     break
@@ -377,7 +430,11 @@ class timekprUserConfigurationProcessor(object):
                     hourUnaccounted = pHourList[rHour][cons.TK_CTRL_UACC]
 
                     # get our dict done
-                    dayLimits[dayNumber][rHour] = {cons.TK_CTRL_SMIN: minutesStart, cons.TK_CTRL_EMIN: minutesEnd, cons.TK_CTRL_UACC: hourUnaccounted}
+                    dayLimits[dayNumber][rHour] = {
+                        cons.TK_CTRL_SMIN: minutesStart,
+                        cons.TK_CTRL_EMIN: minutesEnd,
+                        cons.TK_CTRL_UACC: hourUnaccounted,
+                    }
 
                 # fill all days (if needed)
                 for rDay in dayNumbers:
@@ -565,7 +622,19 @@ class timekprUserConfigurationProcessor(object):
             result = -1
             message = msg.getTranslation("TK_MSG_USER_ADMIN_CHK_LOCKOUTTYPE_NONE") % (self._userName)
         # parse config
-        elif pLockoutType not in (cons.TK_CTRL_RES_L, cons.TK_CTRL_RES_S, cons.TK_CTRL_RES_W, cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D) or not (pWakeFrom.isnumeric() if pWakeFrom is not None else True) or not (pWakeTo.isnumeric() if pWakeTo is not None else True):
+        elif (
+            pLockoutType
+            not in (
+                cons.TK_CTRL_RES_L,
+                cons.TK_CTRL_RES_S,
+                cons.TK_CTRL_RES_W,
+                cons.TK_CTRL_RES_T,
+                cons.TK_CTRL_RES_K,
+                cons.TK_CTRL_RES_D,
+            )
+            or not (pWakeFrom.isnumeric() if pWakeFrom is not None else True)
+            or not (pWakeTo.isnumeric() if pWakeTo is not None else True)
+        ):
             # result
             result = -1
             message = msg.getTranslation("TK_MSG_USER_ADMIN_CHK_LOCKOUTTYPE_INVALID") % (self._userName)
@@ -715,15 +784,40 @@ class timekprUserConfigurationProcessor(object):
 
                 try:
                     # get actual time limit for this day
-                    timeLimit = self._timekprUserConfig.getUserLimitsPerWeekdays()[datetime.date(datetime.now()).isoweekday()-1]
+                    timeLimit = self._timekprUserConfig.getUserLimitsPerWeekdays()[
+                        datetime.date(datetime.now()).isoweekday() - 1
+                    ]
                     # decode time left (operations are actually technicall reversed, + for ppl is please add more time and minus is subtract,
                     #   but actually it's reverse, because we are dealing with time spent not time left)
                     if pOperation == "+":
-                        setLimit = min(max(min(self._timekprUserControl.getUserTimeSpentBalance(), timeLimit) - pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(
+                                min(
+                                    self._timekprUserControl.getUserTimeSpentBalance(),
+                                    timeLimit,
+                                )
+                                - pTimeLeft,
+                                -cons.TK_LIMIT_PER_DAY,
+                            ),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
                     elif pOperation == "-":
-                        setLimit = min(max(min(self._timekprUserControl.getUserTimeSpentBalance(), timeLimit) + pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(
+                                min(
+                                    self._timekprUserControl.getUserTimeSpentBalance(),
+                                    timeLimit,
+                                )
+                                + pTimeLeft,
+                                -cons.TK_LIMIT_PER_DAY,
+                            ),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
                     elif pOperation == "=":
-                        setLimit = min(max(timeLimit - pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(timeLimit - pTimeLeft, -cons.TK_LIMIT_PER_DAY),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
 
                     # set up config for day
                     self._timekprUserControl.setUserTimeSpentBalance(setLimit)
@@ -910,7 +1004,7 @@ class timekprUserConfigurationProcessor(object):
                         tmp = int(rDay)
                         # only if day is in proper interval
                         if rDay not in cons.TK_ALLOWED_WEEKDAYS:
-                            tmp = 1/0
+                            tmp = 1 / 0
                         else:
                             days.append(tmp)
             except Exception:
@@ -1079,15 +1173,40 @@ class timekprUserConfigurationProcessor(object):
 
                 try:
                     # get actual time limit for this day
-                    playTimeLimit = self._timekprUserConfig.getUserPlayTimeLimitsPerWeekdays()[datetime.date(datetime.now()).isoweekday()-1]
+                    playTimeLimit = self._timekprUserConfig.getUserPlayTimeLimitsPerWeekdays()[
+                        datetime.date(datetime.now()).isoweekday() - 1
+                    ]
                     # decode time left (operations are actually technicall reversed, + for ppl is please add more time and minus is subtract,
                     #   but actually it's reverse, because we are dealing with time spent not time left)
                     if pOperation == "+":
-                        setLimit = min(max(min(self._timekprUserControl.getUserPlayTimeSpentBalance(), playTimeLimit) - pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(
+                                min(
+                                    self._timekprUserControl.getUserPlayTimeSpentBalance(),
+                                    playTimeLimit,
+                                )
+                                - pTimeLeft,
+                                -cons.TK_LIMIT_PER_DAY,
+                            ),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
                     elif pOperation == "-":
-                        setLimit = min(max(min(self._timekprUserControl.getUserPlayTimeSpentBalance(), playTimeLimit) + pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(
+                                min(
+                                    self._timekprUserControl.getUserPlayTimeSpentBalance(),
+                                    playTimeLimit,
+                                )
+                                + pTimeLeft,
+                                -cons.TK_LIMIT_PER_DAY,
+                            ),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
                     elif pOperation == "=":
-                        setLimit = min(max(playTimeLimit - pTimeLeft, -cons.TK_LIMIT_PER_DAY), cons.TK_LIMIT_PER_DAY)
+                        setLimit = min(
+                            max(playTimeLimit - pTimeLeft, -cons.TK_LIMIT_PER_DAY),
+                            cons.TK_LIMIT_PER_DAY,
+                        )
 
                     # set up config for day
                     self._timekprUserControl.setUserPlayTimeSpentBalance(setLimit)
@@ -1154,7 +1273,9 @@ class timekprConfigurationProcessor(object):
             # final warning time
             timekprConfigurationStore["TIMEKPR_FINAL_WARNING_TIME"] = self._timekprConfig.getTimekprFinalWarningTime()
             # final notification time
-            timekprConfigurationStore["TIMEKPR_FINAL_NOTIFICATION_TIME"] = self._timekprConfig.getTimekprFinalNotificationTime()
+            timekprConfigurationStore["TIMEKPR_FINAL_NOTIFICATION_TIME"] = (
+                self._timekprConfig.getTimekprFinalNotificationTime()
+            )
             # sessions to track
             timekprConfigurationStore["TIMEKPR_SESSION_TYPES_CTRL"] = self._timekprConfig.getTimekprSessionsCtrl()
             # sessions to exclude
@@ -1164,7 +1285,9 @@ class timekprConfigurationProcessor(object):
             # PlayTime enabled
             timekprConfigurationStore["TIMEKPR_PLAYTIME_ENABLED"] = self._timekprConfig.getTimekprPlayTimeEnabled()
             # PlayTime enhanced activity monitor enabled
-            timekprConfigurationStore["TIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED"] = self._timekprConfig.getTimekprPlayTimeEnhancedActivityMonitorEnabled()
+            timekprConfigurationStore["TIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED"] = (
+                self._timekprConfig.getTimekprPlayTimeEnhancedActivityMonitorEnabled()
+            )
 
         # result
         return result, message, timekprConfigurationStore
@@ -1420,7 +1543,9 @@ class timekprConfigurationProcessor(object):
             except Exception:
                 # result
                 result = -1
-                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALWARNTIME_INVALID_SET") % (str(pFinalWarningTimeSecs))
+                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALWARNTIME_INVALID_SET") % (
+                    str(pFinalWarningTimeSecs)
+                )
 
             # if we are still fine
             if result == 0:
@@ -1453,7 +1578,9 @@ class timekprConfigurationProcessor(object):
             except Exception:
                 # result
                 result = -1
-                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALNOTIFTIME_INVALID") % (str(pFinalNotificationTimeSecs))
+                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALNOTIFTIME_INVALID") % (
+                    str(pFinalNotificationTimeSecs)
+                )
 
         # if all is correct, we update the configuration
         if result == 0:
@@ -1463,7 +1590,9 @@ class timekprConfigurationProcessor(object):
             except Exception:
                 # result
                 result = -1
-                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALNOTIFTIME_INVALID_SET") % (str(pFinalNotificationTimeSecs))
+                message = msg.getTranslation("TK_MSG_ADMIN_CHK_FINALNOTIFTIME_INVALID_SET") % (
+                    str(pFinalNotificationTimeSecs)
+                )
 
             # if we are still fine
             if result == 0:
@@ -1678,7 +1807,9 @@ class timekprConfigurationProcessor(object):
             except Exception:
                 # result
                 result = -1
-                message = msg.getTranslation("TK_MSG_ADMIN_CHK_PLAYTIME_ENH_ACT_MON_ENABLED_INVALID") % (str(pPlayTimeAdvancedSearchEnabled))
+                message = msg.getTranslation("TK_MSG_ADMIN_CHK_PLAYTIME_ENH_ACT_MON_ENABLED_INVALID") % (
+                    str(pPlayTimeAdvancedSearchEnabled)
+                )
 
         # if all is correct, we update the configuration
         if result == 0:
@@ -1688,7 +1819,9 @@ class timekprConfigurationProcessor(object):
             except Exception:
                 # result
                 result = -1
-                message = msg.getTranslation("TK_MSG_ADMIN_CHK_PLAYTIME_ENH_ACT_MON_ENABLED_INVALID_SET") % (str(pPlayTimeAdvancedSearchEnabled))
+                message = msg.getTranslation("TK_MSG_ADMIN_CHK_PLAYTIME_ENH_ACT_MON_ENABLED_INVALID_SET") % (
+                    str(pPlayTimeAdvancedSearchEnabled)
+                )
 
             # if we are still fine
             if result == 0:

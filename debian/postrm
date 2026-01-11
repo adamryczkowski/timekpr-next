@@ -10,34 +10,30 @@ TK_UNIT_DIR="/lib/systemd/system"
 TK_UNIT_DIR_PREFIXES="/usr"
 
 # we need to take into account the various directory configs
-for R_PREF in ${TK_UNIT_DIR_PREFIXES};
-do
-    # alternatives exist
-    if [ -d "${R_PREF}${TK_UNIT_DIR}" ];
-    then
-        # assign additional prefix
-        TK_UNIT_DIR="${R_PREF}${TK_UNIT_DIR}"
-        # this is it
-        break
-    fi
+for R_PREF in ${TK_UNIT_DIR_PREFIXES}; do
+	# alternatives exist
+	if [ -d "${R_PREF}${TK_UNIT_DIR}" ]; then
+		# assign additional prefix
+		TK_UNIT_DIR="${R_PREF}${TK_UNIT_DIR}"
+		# this is it
+		break
+	fi
 done
 
 # if there are units, let's handle them
-if [ -f "${TK_UNIT_DIR}/${TK_UNIT_NAME}" ];
-then
-    # systemctl
-    echo "Stopping and disabling Timekpr-nExT units"
-    systemctl stop timekpr
-    systemctl disable timekpr
+if [ -f "${TK_UNIT_DIR}/${TK_UNIT_NAME}" ]; then
+	# systemctl
+	echo "Stopping and disabling Timekpr-nExT units"
+	systemctl stop timekpr
+	systemctl disable timekpr
 fi
 
 # remove compiled python units (may interfere with python versions)
-if [ -d "${TK_DIR}" ];
-then
-    # remove compiled
-    echo "Cleaning up Timekpr-nExT compiled units"
-    find "${TK_DIR}" -type d -name '__pycache__' -exec rm -rf {} \; -prune
-    find "${TK_DIR}" -type f -iname '*.pyc' -exec rm {} \;
+if [ -d "${TK_DIR}" ]; then
+	# remove compiled
+	echo "Cleaning up Timekpr-nExT compiled units"
+	find "${TK_DIR}" -type d -name '__pycache__' -exec rm -rf {} \; -prune
+	find "${TK_DIR}" -type f -iname '*.pyc' -exec rm {} \;
 fi
 
 # reload d-bus for access controls and systemd for service removals

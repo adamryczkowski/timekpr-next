@@ -3,11 +3,13 @@ Created on Jan 4, 2019
 
 @author: mjasnik
 """
+
 # imports
 import os
 import getpass
 import sys
 import signal
+
 # set up our python path
 if "/usr/lib/python3/dist-packages" not in sys.path:
     sys.path.append("/usr/lib/python3/dist-packages")

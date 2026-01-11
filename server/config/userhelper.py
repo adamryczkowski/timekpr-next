@@ -9,7 +9,6 @@ import fileinput
 import re
 import os
 import pwd
-import re
 from glob import glob
 
 # timekpr imports
@@ -62,7 +61,7 @@ def isUserValid(pUserId, pUserName=None, pUserShell=None):
     # check user id
     if pUserId is not None and pUserId != "":
         # check normal users and to test in VMs default user (it may have UID of 999, -1 from limit)
-        isUIDOK = (int(pUserId) >= _limitsConfig["UID_MIN"] - 1)
+        isUIDOK = int(pUserId) >= _limitsConfig["UID_MIN"] - 1
         # check shell (if provided)
         if isUIDOK and pUserShell is not None:
             # uid is ok and shell is passed
@@ -76,13 +75,13 @@ def isUserValid(pUserId, pUserName=None, pUserShell=None):
                 # user is not ours
                 isUIDOK = False
     # fin
-    return(isUIDOK)
+    return isUIDOK
 
 
 def getTimekprLoginManagers():
     """Get login manager names"""
     global _loginManagers
-    return(_loginManagers)
+    return _loginManagers
 
 
 def setWakeUpByRTC(pWkeUpTimeEpoch):
@@ -137,11 +136,17 @@ class timekprUserStore(object):
         # go through our users
         for rUser in users:
             # get path of file
-            file = os.path.join(timekprConfigManager.getTimekprConfigDir(), cons.TK_USER_CONFIG_FILE % (rUser))
+            file = os.path.join(
+                timekprConfigManager.getTimekprConfigDir(),
+                cons.TK_USER_CONFIG_FILE % (rUser),
+            )
 
             # check if we have config for them
             if not os.path.isfile(file):
-                log.log(cons.TK_LOG_LEVEL_INFO, "setting up user \"%s\" with id %i" % (rUser, users[rUser][0]))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'setting up user "%s" with id %i' % (rUser, users[rUser][0]),
+                )
                 # user config
                 timekprUserConfig(timekprConfigManager.getTimekprConfigDir(), rUser).initUserConfiguration()
                 # user control
@@ -154,12 +159,14 @@ class timekprUserStore(object):
 
     def getSavedUserList(self, pConfigDir=None):
         """
-            Get user list, this will get user list from config files present in the system:
-              no config - no user
-              leftover config - please set up non-existent user (maybe pre-defined one?)
+        Get user list, this will get user list from config files present in the system:
+          no config - no user
+          leftover config - please set up non-existent user (maybe pre-defined one?)
         """
         # initialize username storage
-        filterExistingOnly = False  # this is to filter only existing local users (currently just here, not decided on what to do)
+        filterExistingOnly = (
+            False  # this is to filter only existing local users (currently just here, not decided on what to do)
+        )
         userList = []
 
         # prepare all users in the system
@@ -189,7 +196,11 @@ class timekprUserStore(object):
             # exclude standard sample file
             if "timekpr.USER.conf" not in rUserConfigFile:
                 # first get filename and then from filename extract username part (as per cons.TK_USER_CONFIG_FILE)
-                user = re.sub(cons.TK_USER_CONFIG_FILE.replace(".%s.", r"\.(.*)\."), r"\1", os.path.basename(rUserConfigFile))
+                user = re.sub(
+                    cons.TK_USER_CONFIG_FILE.replace(".%s.", r"\.(.*)\."),
+                    r"\1",
+                    os.path.basename(rUserConfigFile),
+                )
                 # whether user is valid in config file
                 userNameValidated = False
                 # try to read the first line with username
@@ -215,4 +226,4 @@ class timekprUserStore(object):
         log.log(cons.TK_LOG_LEVEL_DEBUG, "finishing user list")
 
         # finish
-        return(userList)
+        return userList

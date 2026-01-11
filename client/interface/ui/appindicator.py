@@ -7,6 +7,7 @@ Created on Aug 28, 2018
 # import
 import gi
 import os
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
@@ -67,7 +68,15 @@ class timekprIndicator(timekprNotificationArea):
         log.log(cons.TK_LOG_LEVEL_INFO, "start initTimekprIndicatorIcon")
 
         # init indicator itself (icon will be set later)
-        self._indicator = AppIndicator.Indicator.new("indicator-timekpr", os.path.join(self._timekprClientConfig.getTimekprSharedDir(), "icons", cons.TK_PRIO_CONF["client-logo"][cons.TK_ICON_STAT]), AppIndicator.IndicatorCategory.APPLICATION_STATUS)
+        self._indicator = AppIndicator.Indicator.new(
+            "indicator-timekpr",
+            os.path.join(
+                self._timekprClientConfig.getTimekprSharedDir(),
+                "icons",
+                cons.TK_PRIO_CONF["client-logo"][cons.TK_ICON_STAT],
+            ),
+            AppIndicator.IndicatorCategory.APPLICATION_STATUS,
+        )
         self._indicator.set_status(AppIndicator.IndicatorStatus.ACTIVE)
 
         # define empty menu
@@ -123,4 +132,6 @@ class timekprIndicator(timekprNotificationArea):
 
     def setTrayIconEnabled(self, pEnabled):
         """Set whether tray icon is enabled"""
-        self._indicator.set_status(AppIndicator.IndicatorStatus.ACTIVE if pEnabled else AppIndicator.IndicatorStatus.PASSIVE)
+        self._indicator.set_status(
+            AppIndicator.IndicatorStatus.ACTIVE if pEnabled else AppIndicator.IndicatorStatus.PASSIVE
+        )

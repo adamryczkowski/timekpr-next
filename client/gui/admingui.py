@@ -7,6 +7,7 @@ Created on Aug 28, 2018
 import gi
 import os
 import webbrowser
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from gi.repository import Gdk
@@ -28,6 +29,7 @@ _HOUR_REGEXP = re.compile("^([0-9]{1,2}).*$")
 _HOUR_MIN_REGEXP = re.compile("^([0-9]{1,2}):([0-9]{1,2}).*$")
 _DAY_HOUR_MIN_REGEXP = re.compile("^([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}).*$")
 _DAY_HOUR_MIN_SEC_REGEXP = re.compile("^([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}).*$")
+
 
 class timekprAdminGUI(object):
     """Main class for supporting timekpr forms"""
@@ -117,7 +119,12 @@ class timekprAdminGUI(object):
         # check connection
         GLib.timeout_add_seconds(0.1, self.checkConnection)
         # user calculated info retriever
-        GLib.timeout_add_seconds(cons.TK_SAVE_INTERVAL, self.retrieveUserInfoAndConfig, None, cons.TK_CL_INF_SAVED)
+        GLib.timeout_add_seconds(
+            cons.TK_SAVE_INTERVAL,
+            self.retrieveUserInfoAndConfig,
+            None,
+            cons.TK_CL_INF_SAVED,
+        )
         # user "realtime" info retriever
         GLib.timeout_add_seconds(cons.TK_POLLTIME, self.retrieveUserInfoAndConfig, None, cons.TK_CL_INF_RT)
 
@@ -167,7 +174,10 @@ class timekprAdminGUI(object):
         # ## excluded session types ##
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_UNTRACKED_SESSIONS_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_UNTRACKED_SESSIONS_PHLD_LABEL"),
+        )
         rend.connect("edited", self.timekprExcludedSessionsEdited)
         col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_UNTRACKED_SESSIONS_LABEL"), rend, text=0)
         col.set_min_width(125)
@@ -215,9 +225,18 @@ class timekprAdminGUI(object):
         # from hour
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_DAY_INTERVALS_FROM_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_DAY_INTERVALS_FROM_PHLD_LABEL"),
+        )
         rend.connect("edited", self.userLimitsHourFromEdited)
-        col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_DAY_INTERVALS_FROM_LABEL"), rend, text=1, background=6, underline=7)
+        col = Gtk.TreeViewColumn(
+            msg.getTranslation("TK_MSG_DAY_INTERVALS_FROM_LABEL"),
+            rend,
+            text=1,
+            background=6,
+            underline=7,
+        )
         col.set_min_width(62)
         self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsTreeView").append_column(col)
         # to hour
@@ -225,7 +244,13 @@ class timekprAdminGUI(object):
         rend.set_property("editable", True)
         rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_DAY_INTERVALS_TO_PHLD_LABEL"))
         rend.connect("edited", self.userLimitsHourToEdited)
-        col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_DAY_INTERVALS_TO_LABEL"), rend, text=2, background=6, underline=7)
+        col = Gtk.TreeViewColumn(
+            msg.getTranslation("TK_MSG_DAY_INTERVALS_TO_LABEL"),
+            rend,
+            text=2,
+            background=6,
+            underline=7,
+        )
         col.set_min_width(62)
         self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsTreeView").append_column(col)
         # unaccountable interval column
@@ -244,9 +269,17 @@ class timekprAdminGUI(object):
         # clear out existing intervals
         self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS").clear()
         # lets prepare week days
-        for rDay in range(1, 7+1):
+        for rDay in range(1, 7 + 1):
             # fill in the intervals
-            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS").append([str(rDay), (cons.TK_DATETIME_START + timedelta(days=rDay-1)).strftime("%A"), False, 0, _NO_TIME_LABEL])
+            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS").append(
+                [
+                    str(rDay),
+                    (cons.TK_DATETIME_START + timedelta(days=rDay - 1)).strftime("%A"),
+                    False,
+                    0,
+                    _NO_TIME_LABEL,
+                ]
+            )
 
         # ## weekly / monthly limits ##
         # type
@@ -268,13 +301,22 @@ class timekprAdminGUI(object):
         # clear out existing intervals
         self._timekprAdminFormBuilder.get_object("TimekprUserConfWkMonLimitsLS").clear()
         # lets prepare week days
-        for rType in (("WK", msg.getTranslation("TK_MSG_WEEKLY_LABEL")), ("MON", msg.getTranslation("TK_MSG_MONTHLY_LABEL"))):
+        for rType in (
+            ("WK", msg.getTranslation("TK_MSG_WEEKLY_LABEL")),
+            ("MON", msg.getTranslation("TK_MSG_MONTHLY_LABEL")),
+        ):
             # fill in the intervals
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfWkMonLimitsLS").append([rType[0], rType[1], 0, _NO_TIME_LIMIT_LABEL])
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfWkMonLimitsLS").append(
+                [rType[0], rType[1], 0, _NO_TIME_LIMIT_LABEL]
+            )
 
         # ## PlayTime elements ##
         # day name
-        col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_DAY_LIST_DAY_LABEL"), Gtk.CellRendererText(), text=1)
+        col = Gtk.TreeViewColumn(
+            msg.getTranslation("TK_MSG_DAY_LIST_DAY_LABEL"),
+            Gtk.CellRendererText(),
+            text=1,
+        )
         col.set_min_width(115)
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsTreeView").append_column(col)
         # day enabled
@@ -298,7 +340,10 @@ class timekprAdminGUI(object):
         # PT activity mask
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_MASK_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_MASK_PHLD_LABEL"),
+        )
         rend.connect("edited", self.playTimeActivityMaskEntryEdited)
         col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_MASK_LABEL"), rend, text=1)
         col.set_min_width(90)
@@ -306,16 +351,31 @@ class timekprAdminGUI(object):
         # PT activity name
         rend = Gtk.CellRendererText()
         rend.set_property("editable", True)
-        rend.set_property("placeholder-text", msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_DESCRIPTION_PHLD_LABEL"))
+        rend.set_property(
+            "placeholder-text",
+            msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_DESCRIPTION_PHLD_LABEL"),
+        )
         rend.connect("edited", self.playTimeActivityDescriptionEntryEdited)
-        col = Gtk.TreeViewColumn(msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_DESCRIPTION_LABEL"), rend, text=2)
+        col = Gtk.TreeViewColumn(
+            msg.getTranslation("TK_MSG_PLAYTIME_ACTIVITY_DESCRIPTION_LABEL"),
+            rend,
+            text=2,
+        )
         col.set_min_width(120)
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesTreeView").append_column(col)
 
         # lets prepare week days for PlayTime
-        for rDay in range(1, 7+1):
+        for rDay in range(1, 7 + 1):
             # fill in the intervals
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS").append([str(rDay), (cons.TK_DATETIME_START + timedelta(days=rDay-1)).strftime("%A"), False, 0, _NO_TIME_LABEL])
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS").append(
+                [
+                    str(rDay),
+                    (cons.TK_DATETIME_START + timedelta(days=rDay - 1)).strftime("%A"),
+                    False,
+                    0,
+                    _NO_TIME_LABEL,
+                ]
+            )
 
     # --------------- GUI control methods --------------- #
 
@@ -360,7 +420,7 @@ class timekprAdminGUI(object):
             "TimekprUserConfWkMonLimitsAdjustmentControlButtonsBX",
             "TimekprUserPlayTimeLimitsHeaderControlBX",
             "TimekprUserConfAddOptsLockoutTypeChoiceBoxBX",
-            "TimekprUserConfTodaySettingsChoiceBX"
+            "TimekprUserConfTodaySettingsChoiceBX",
         ]
 
         self._timekprConfigControlElements = [
@@ -383,7 +443,7 @@ class timekprAdminGUI(object):
             # radio / control groups
             "TimekprTrackingSessionsButtonControlBX",
             "TimekprExcludedSessionsButtonControlBX",
-            "TimekprExcludedUsersButtonControlBX"
+            "TimekprExcludedUsersButtonControlBX",
         ]
 
         # sets up limit variables for user configuration (internal config to compare to)
@@ -399,10 +459,14 @@ class timekprAdminGUI(object):
         self._tkSavedCfg["timeLimitDaysHoursActual"] = {}
         self._tkSavedCfg["timeLimitDaysHoursSaved"] = {}
         # initial config
-        for rDay in range(1, 7+1):
+        for rDay in range(1, 7 + 1):
             self._tkSavedCfg["timeLimitDaysHoursActual"][str(rDay)] = {}
-            for rHour in range(0, 23+1):
-                self._tkSavedCfg["timeLimitDaysHoursActual"][str(rDay)][str(rHour)] = {cons.TK_CTRL_SMIN: 0, cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE, cons.TK_CTRL_UACC: True}
+            for rHour in range(0, 23 + 1):
+                self._tkSavedCfg["timeLimitDaysHoursActual"][str(rDay)][str(rHour)] = {
+                    cons.TK_CTRL_SMIN: 0,
+                    cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_CTRL_UACC: True,
+                }
         # saved means from server, actual means modified in form
         self._tkSavedCfg["timeLimitDaysHoursSaved"] = self._tkSavedCfg["timeLimitDaysHoursActual"].copy()
         # ## set up PlayTime variables ##
@@ -436,13 +500,13 @@ class timekprAdminGUI(object):
             "TimekprUserConfTodayInfoSpentMonthLB",
             "TimekprUserConfTodayInfoLeftTodayLB",
             "TimekprUserConfTodayInfoLeftContLB",
-            "TimekprUserConfTodayInfoInactiveLB"
+            "TimekprUserConfTodayInfoInactiveLB",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_text(_NO_TIME_LIMIT_LABEL)
         # check / radio boxes
         for rCtrl in (
             "TimekprUserConfTodaySettingsTrackInactiveCB",
-            "TimekprUserConfTodaySettingsHideTrayIconCB"
+            "TimekprUserConfTodaySettingsHideTrayIconCB",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_active(False)
         # days / labels
@@ -452,8 +516,12 @@ class timekprAdminGUI(object):
             rDay[3] = 0
             rDay[4] = _NO_TIME_LABEL
             # clear day config
-            for rHour in range(0, 23+1):
-                self._tkSavedCfg["timeLimitDaysHoursActual"][rDay[0]][str(rHour)] = {cons.TK_CTRL_SMIN: 0, cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE, cons.TK_CTRL_UACC: False}
+            for rHour in range(0, 23 + 1):
+                self._tkSavedCfg["timeLimitDaysHoursActual"][rDay[0]][str(rHour)] = {
+                    cons.TK_CTRL_SMIN: 0,
+                    cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_CTRL_UACC: False,
+                }
         # clear up the intervals
         self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").clear()
         # week / month limits
@@ -478,24 +546,24 @@ class timekprAdminGUI(object):
         for rCtrl in (
             "TimekprUserPlayTimeLeftActualLB",
             "TimekprUserPlayTimeLeftSavedLB",
-            "TimekprUserPlayTimeSpentLB"
+            "TimekprUserPlayTimeSpentLB",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_text(_NO_TIME_LABEL)
         # reset activity count
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeTodaySettingsActivityCntLB").set_text("---")
         # reset day limits
-        for rDay in range(1, 7+1):
+        for rDay in range(1, 7 + 1):
             # clear list store
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay-1][2] = False
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay-1][3] = 0
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay-1][4] = _NO_TIME_LABEL_SHORT
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay - 1][2] = False
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay - 1][3] = 0
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[rDay - 1][4] = _NO_TIME_LABEL_SHORT
         # clear activities and add one placeholder
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").clear()
         # CB not checked
         for rCtrl in (
             "TimekprUserPlayTimeEnableCB",
             "TimekprUserPlayTimeOverrideEnableCB",
-            "TimekprUserPlayTimeUnaccountedIntervalsEnabledCB"
+            "TimekprUserPlayTimeUnaccountedIntervalsEnabledCB",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_active(False)
 
@@ -511,7 +579,7 @@ class timekprAdminGUI(object):
             "TimekprUserPlayTimeProcessesApplyBT",
             "TimekprUserPlayTimeLabel",
             "TimekprUserConfAddOptsApplyBT",
-            "TimekprUserConfAddOptsLabel"
+            "TimekprUserConfAddOptsLabel",
         ):
             # reset
             self._timekprAdminFormBuilder.get_object(rCtrl).modify_fg(Gtk.StateFlags.NORMAL, None)
@@ -529,7 +597,7 @@ class timekprAdminGUI(object):
                     "TimekprExcludedUsersTreeView",
                     "TimekprExcludedUsersButtonControlBX",
                     "TimekprPlayTimeEnableGlobalCB",
-                    "TimekprPlayTimeEnhancedActivityMonitorCB"
+                    "TimekprPlayTimeEnhancedActivityMonitorCB",
                 ):
                     # reset
                     self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(False)
@@ -537,7 +605,7 @@ class timekprAdminGUI(object):
                 # reset
                 for rCtrl in (
                     "TimekprPlayTimeEnableGlobalCB",
-                    "TimekprPlayTimeEnhancedActivityMonitorCB"
+                    "TimekprPlayTimeEnhancedActivityMonitorCB",
                 ):
                     # reset
                     self._timekprAdminFormBuilder.get_object(rCtrl).set_active(False)
@@ -549,7 +617,7 @@ class timekprAdminGUI(object):
                     "TimekprConfigurationSaveTimeSB",
                     "TimekprConfigurationTerminationTimeSB",
                     "TimekprConfigurationWarningTimeSB",
-                    "TimekprConfigurationFinalNotificationSB"
+                    "TimekprConfigurationFinalNotificationSB",
                 ):
                     # reset
                     self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(False)
@@ -559,7 +627,7 @@ class timekprAdminGUI(object):
                 for rCtrl in (
                     "TimekprTrackingSessionsLS",
                     "TimekprExcludedSessionsLS",
-                    "TimekprExcludedUsersLS"
+                    "TimekprExcludedUsersLS",
                 ):
                     # reset
                     self._timekprAdminFormBuilder.get_object(rCtrl).clear()
@@ -573,19 +641,55 @@ class timekprAdminGUI(object):
             # if there is date, no need to add one
             if len(self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS")) == 0:
                 # standard time intervals
-                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append([0, "08:00", "13:00", "1", 0, 0, self._ROWCOL_NOK, self._ROWSTYLE_NOK])
-                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append([0, "15:00", "18:00", "1", 0, 0, self._ROWCOL_OK, self._ROWSTYLE_OK])
-                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append([0, "18:30", "22:00", "1", 0, 0, self._ROWCOL_OK, self._ROWSTYLE_OK])
-                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append([0, "22:30", "23:00", "1", 0, 0, self._ROWCOL_NOK, self._ROWSTYLE_NOK])
+                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append(
+                    [
+                        0,
+                        "08:00",
+                        "13:00",
+                        "1",
+                        0,
+                        0,
+                        self._ROWCOL_NOK,
+                        self._ROWSTYLE_NOK,
+                    ]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append(
+                    [0, "15:00", "18:00", "1", 0, 0, self._ROWCOL_OK, self._ROWSTYLE_OK]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append(
+                    [0, "18:30", "22:00", "1", 0, 0, self._ROWCOL_OK, self._ROWSTYLE_OK]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append(
+                    [
+                        0,
+                        "22:30",
+                        "23:00",
+                        "1",
+                        0,
+                        0,
+                        self._ROWCOL_NOK,
+                        self._ROWSTYLE_NOK,
+                    ]
+                )
                 self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsTreeView").set_sensitive(True)
             # if there is date, no need to add one
             if len(self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS")) == 0:
                 # PlayTime activities
-                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(["1", "mask", "Doom Eternal"])
-                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(["2", "mask.*", "The Talos Principle"])
-                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(["3", "mask.*", "Mafia remastered"])
-                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(["4", "csgo_linux", "CS: GO"])
-                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(["5", "kca.*c", "Stupid calculator"])
+                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                    ["1", "mask", "Doom Eternal"]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                    ["2", "mask.*", "The Talos Principle"]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                    ["3", "mask.*", "Mafia remastered"]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                    ["4", "csgo_linux", "CS: GO"]
+                )
+                self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                    ["5", "kca.*c", "Stupid calculator"]
+                )
 
             # enable certain functionality
             if 1 == 1:
@@ -594,7 +698,7 @@ class timekprAdminGUI(object):
                     "TimekprUserPlayTimeProcessesAdjustmentAddBT",
                     "TimekprUserPlayTimeProcessesAdjustmentRemoveBT",
                     "TimekprUserPlayTimeLimitsTreeView",
-                    "TimekprUserPlayTimeProcessesTreeView"
+                    "TimekprUserPlayTimeProcessesTreeView",
                 ):
                     self._timekprAdminFormBuilder.get_object(rO).set_sensitive(True)
 
@@ -667,22 +771,22 @@ class timekprAdminGUI(object):
     def normalizeAllowedDaysAndLimits(self):
         """Method will normalize allowed days and limits, in case user sets them differently"""
         # get the least of size
-        limitLen = min(len(self._tkSavedCfg["timeLimitDays"]), len(self._tkSavedCfg["timeLimitDaysLimits"]))
+        limitLen = min(
+            len(self._tkSavedCfg["timeLimitDays"]),
+            len(self._tkSavedCfg["timeLimitDaysLimits"]),
+        )
         # remove excess elements
-        for rElem in (
-            "timeLimitDays",
-            "timeLimitDaysLimits"
-        ):
+        for rElem in ("timeLimitDays", "timeLimitDaysLimits"):
             for i in range(limitLen, len(self._tkSavedCfg[rElem])):
                 self._tkSavedCfg[rElem].pop()
 
         # get the least of size
-        limitLen = min(len(self._tkSavedCfg["playTimeLimitDays"]), len(self._tkSavedCfg["playTimeLimitDaysLimits"]))
+        limitLen = min(
+            len(self._tkSavedCfg["playTimeLimitDays"]),
+            len(self._tkSavedCfg["playTimeLimitDaysLimits"]),
+        )
         # remove excess elements
-        for rElem in (
-            "playTimeLimitDays",
-            "playTimeLimitDaysLimits"
-        ):
+        for rElem in ("playTimeLimitDays", "playTimeLimitDaysLimits"):
             for i in range(limitLen, len(self._tkSavedCfg[rElem])):
                 self._tkSavedCfg[rElem].pop()
 
@@ -693,7 +797,7 @@ class timekprAdminGUI(object):
         # get time out of seconds
         time = cons.TK_DATETIME_START + timedelta(seconds=pTotalSeconds)
         # day format
-        isDayFmt = (pTotalSeconds >= cons.TK_LIMIT_PER_DAY and not pFormatDays)
+        isDayFmt = pTotalSeconds >= cons.TK_LIMIT_PER_DAY and not pFormatDays
         # limit
         limitDay = "%s:" % (str((time - cons.TK_DATETIME_START).days).rjust(2, "0")) if pFormatDays else ""
         limitHr = "%s" % (str(24 if isDayFmt else time.hour).rjust(2, "0"))
@@ -715,22 +819,30 @@ class timekprAdminGUI(object):
         uaccChanged = False
 
         # loop through all days
-        for rHour in range(0, 23+1):
+        for rHour in range(0, 23 + 1):
             # hour in str
             hourStr = str(rHour)
             # we process only hours that are available
             if hourStr in self._tkSavedCfg["timeLimitDaysHoursActual"][pDay]:
                 # no value (interval was changed)
-                uaccValue = self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_UACC] if uaccValue is None else uaccValue
+                uaccValue = (
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_UACC]
+                    if uaccValue is None
+                    else uaccValue
+                )
                 # calc uacc changes
-                uaccChanged = self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_UACC] != uaccValue
+                uaccChanged = (
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_UACC] != uaccValue
+                )
 
             # if interval is complete and next hour is not available or there is not a continous interval (start != 0 or unaccounted changed, so it's different)
             if startTimeStr is not None and endTimeStr is not None:
-                if (hourStr not in self._tkSavedCfg["timeLimitDaysHoursActual"][pDay]
-                    or (hourStr in self._tkSavedCfg["timeLimitDaysHoursActual"][pDay]
-                        and (self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_SMIN] != 0
-                            or uaccChanged is True))
+                if hourStr not in self._tkSavedCfg["timeLimitDaysHoursActual"][pDay] or (
+                    hourStr in self._tkSavedCfg["timeLimitDaysHoursActual"][pDay]
+                    and (
+                        self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_SMIN] != 0
+                        or uaccChanged is True
+                    )
                 ):
                     # add new limit interval
                     timeLimits.append([startTimeStr, endTimeStr, startSeconds, endSeconds, uaccValue])
@@ -747,16 +859,27 @@ class timekprAdminGUI(object):
                 # if start hour is not yet defined
                 if startTimeStr is None:
                     # first avaiable hour
-                    startSeconds = rHour * cons.TK_LIMIT_PER_HOUR + self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_SMIN] * cons.TK_LIMIT_PER_MINUTE
+                    startSeconds = (
+                        rHour * cons.TK_LIMIT_PER_HOUR
+                        + self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_SMIN]
+                        * cons.TK_LIMIT_PER_MINUTE
+                    )
                     startTimeStr = self.formatTimeStr(startSeconds)
 
                 # define end hour
-                endDate = cons.TK_DATETIME_START + timedelta(hours=rHour, minutes=self._tkSavedCfg["timeLimitDaysHoursActual"][str(pDay)][hourStr][cons.TK_CTRL_EMIN])
+                endDate = cons.TK_DATETIME_START + timedelta(
+                    hours=rHour,
+                    minutes=self._tkSavedCfg["timeLimitDaysHoursActual"][str(pDay)][hourStr][cons.TK_CTRL_EMIN],
+                )
                 endSeconds = int((endDate - cons.TK_DATETIME_START).total_seconds())
                 endTimeStr = self.formatTimeStr(endSeconds)
 
                 # if current interval changes (process end of interval) or this is it, no more hours
-                if self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_EMIN] != cons.TK_LIMIT_PER_MINUTE or rHour == 23:
+                if (
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][pDay][hourStr][cons.TK_CTRL_EMIN]
+                    != cons.TK_LIMIT_PER_MINUTE
+                    or rHour == 23
+                ):
                     # add new limit interval
                     timeLimits.append([startTimeStr, endTimeStr, startSeconds, endSeconds, uaccValue])
                     # erase values
@@ -775,7 +898,9 @@ class timekprAdminGUI(object):
         # get selected rows
         for i in range(0, 2):
             # get selected rows
-            (tm, paths) = self._timekprAdminFormBuilder.get_object("TimekprWeekDaysTreeView").get_selection().get_selected_rows()
+            (tm, paths) = (
+                self._timekprAdminFormBuilder.get_object("TimekprWeekDaysTreeView").get_selection().get_selected_rows()
+            )
             # if nothing is selected, set first selected row (if there is nothing, no row is active)
             sel = paths is not None
             sel = len(paths) > 0 if sel else sel
@@ -805,7 +930,9 @@ class timekprAdminGUI(object):
         # refresh the child
         for i in range(0, 2):
             # get selection
-            (tm, ti) = self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsTreeView").get_selection().get_selected()
+            (tm, ti) = (
+                self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsTreeView").get_selection().get_selected()
+            )
             # if nothing is selected, get first selected row (if there is nothing, no row is active)
             if ti is None:
                 # set
@@ -861,12 +988,42 @@ class timekprAdminGUI(object):
         """Get selected restriction / lockout type"""
         # get lockout type
         lockoutType = None
-        lockoutType = cons.TK_CTRL_RES_T if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeTerminate").get_active() else lockoutType
-        lockoutType = cons.TK_CTRL_RES_K if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeKill").get_active() else lockoutType
-        lockoutType = cons.TK_CTRL_RES_D if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeShutdown").get_active() else lockoutType
-        lockoutType = cons.TK_CTRL_RES_S if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspend").get_active() else lockoutType
-        lockoutType = cons.TK_CTRL_RES_W if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWake").get_active() else lockoutType
-        lockoutType = cons.TK_CTRL_RES_L if lockoutType is None and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeLock").get_active() else lockoutType
+        lockoutType = (
+            cons.TK_CTRL_RES_T
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeTerminate").get_active()
+            else lockoutType
+        )
+        lockoutType = (
+            cons.TK_CTRL_RES_K
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeKill").get_active()
+            else lockoutType
+        )
+        lockoutType = (
+            cons.TK_CTRL_RES_D
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeShutdown").get_active()
+            else lockoutType
+        )
+        lockoutType = (
+            cons.TK_CTRL_RES_S
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspend").get_active()
+            else lockoutType
+        )
+        lockoutType = (
+            cons.TK_CTRL_RES_W
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWake").get_active()
+            else lockoutType
+        )
+        lockoutType = (
+            cons.TK_CTRL_RES_L
+            if lockoutType is None
+            and self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeLock").get_active()
+            else lockoutType
+        )
         # result
         return lockoutType
 
@@ -893,21 +1050,35 @@ class timekprAdminGUI(object):
             # get split interval
             hrInterval = pInterval.split(";")
             # set values
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_value(int(hrInterval[0]))
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_value(int(hrInterval[1]))
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_value(
+                int(hrInterval[0])
+            )
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_value(
+                int(hrInterval[1])
+            )
         # set hours visible only when suspendwake
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeWakeupIntervalsLabel").set_visible(pInterval is not None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_visible(pInterval is not None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_visible(pInterval is not None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_sensitive(pInterval is not None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_sensitive(pInterval is not None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeWakeupIntervalsLabel").set_visible(
+            pInterval is not None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_visible(
+            pInterval is not None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_visible(
+            pInterval is not None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").set_sensitive(
+            pInterval is not None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").set_sensitive(
+            pInterval is not None
+        )
 
     def enableTimeControlToday(self, pEnable=True):
         """Enable buttons to add time and PlayTime today"""
         for rCtrl in (
             "TimekprUserConfTodaySettingsSetHrSB",
             "TimekprUserConfTodaySettingsSetMinSB",
-            "TimekprUserConfTodaySettingsChoiceBX"
+            "TimekprUserConfTodaySettingsChoiceBX",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(pEnable)
 
@@ -940,7 +1111,9 @@ class timekprAdminGUI(object):
             self.setTimekprStatus(False, "User list retrieved")
             # enable
             self._timekprAdminFormBuilder.get_object("TimekprUserSelectionCB").set_sensitive(True)
-            self._timekprAdminFormBuilder.get_object("TimekprUserSelectionRefreshBT").set_sensitive(self._timekprAdminFormBuilder.get_object("TimekprUserSelectionCB").get_sensitive())
+            self._timekprAdminFormBuilder.get_object("TimekprUserSelectionRefreshBT").set_sensitive(
+                self._timekprAdminFormBuilder.get_object("TimekprUserSelectionCB").get_sensitive()
+            )
             # adjust widht
             self._timekprAdminFormBuilder.get_object("TimekprUserSelectionCBEntry").set_width_chars(widthInChars)
             # init first selection
@@ -1042,7 +1215,9 @@ class timekprAdminGUI(object):
             userConfig = {}
 
             # get list
-            result, message, userConfig = self._timekprAdminConnector.getUserConfigurationAndInformation(userName, pInfoLvl)
+            result, message, userConfig = self._timekprAdminConnector.getUserConfigurationAndInformation(
+                userName, pInfoLvl
+            )
 
             # all ok
             if result == 0:
@@ -1051,13 +1226,15 @@ class timekprAdminGUI(object):
                     # reset optional information labels
                     for rCtrl in (
                         "TimekprUserConfTodayInfoLeftContLB",
-                        "TimekprUserConfTodayInfoInactiveLB"
+                        "TimekprUserConfTodayInfoInactiveLB",
                     ):
                         self._timekprAdminFormBuilder.get_object(rCtrl).set_text(_NO_TIME_LIMIT_LABEL)
                     # reset optional information labels for PlayTime
                     self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLeftActualLB").set_text(_NO_TIME_LABEL)
                     # reset activity count
-                    self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeTodaySettingsActivityCntLB").set_text("---")
+                    self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeTodaySettingsActivityCntLB").set_text(
+                        "---"
+                    )
 
                 # loop and print
                 for rKey, rValue in userConfig.items():
@@ -1067,35 +1244,73 @@ class timekprAdminGUI(object):
                         if rKey == "TIME_SPENT_DAY":
                             # spent
                             timeSpent = cons.TK_DATETIME_START + timedelta(seconds=abs(rValue))
-                            timeSpentStr = "%s:%s:%s:%s" % (str((timeSpent - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeSpent.hour).rjust(2, "0") , str(timeSpent.minute).rjust(2, "0"), str(timeSpent.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentTodayLB").set_text(timeSpentStr)
+                            timeSpentStr = "%s:%s:%s:%s" % (
+                                str((timeSpent - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeSpent.hour).rjust(2, "0"),
+                                str(timeSpent.minute).rjust(2, "0"),
+                                str(timeSpent.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentTodayLB").set_text(
+                                timeSpentStr
+                            )
                         elif rKey == "TIME_SPENT_WEEK":
                             # spent week
                             timeSpentWeek = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeSpentWeekStr = "%s:%s:%s:%s" % (str((timeSpentWeek - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeSpentWeek.hour).rjust(2, "0"), str(timeSpentWeek.minute).rjust(2, "0"), str(timeSpentWeek.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentWeekLB").set_text(timeSpentWeekStr)
+                            timeSpentWeekStr = "%s:%s:%s:%s" % (
+                                str((timeSpentWeek - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeSpentWeek.hour).rjust(2, "0"),
+                                str(timeSpentWeek.minute).rjust(2, "0"),
+                                str(timeSpentWeek.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentWeekLB").set_text(
+                                timeSpentWeekStr
+                            )
                         elif rKey == "TIME_SPENT_MONTH":
                             # spent month
                             timeSpentMonth = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeSpentMonthStr = "%s:%s:%s:%s" % (str((timeSpentMonth - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeSpentMonth.hour).rjust(2, "0"), str(timeSpentMonth.minute).rjust(2, "0"), str(timeSpentMonth.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentMonthLB").set_text(timeSpentMonthStr)
+                            timeSpentMonthStr = "%s:%s:%s:%s" % (
+                                str((timeSpentMonth - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeSpentMonth.hour).rjust(2, "0"),
+                                str(timeSpentMonth.minute).rjust(2, "0"),
+                                str(timeSpentMonth.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoSpentMonthLB").set_text(
+                                timeSpentMonthStr
+                            )
                         # show balance
                         elif rKey == "TIME_LEFT_DAY":
                             # balance
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeLeft.hour).rjust(2, "0"), str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoLeftTodayLB").set_text(timeLeftStr)
+                            timeLeftStr = "%s:%s:%s:%s" % (
+                                str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoLeftTodayLB").set_text(
+                                timeLeftStr
+                            )
                         # show saved PlayTime left
                         elif rKey == "PLAYTIME_LEFT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (str(timeLeft.hour).rjust(2, "0") , str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLeftSavedLB").set_text(timeLeftStr)
+                            timeLeftStr = "%s:%s:%s" % (
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLeftSavedLB").set_text(
+                                timeLeftStr
+                            )
                         # show actual PlayTime left
                         elif rKey == "PLAYTIME_SPENT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (str(timeLeft.hour).rjust(2, "0") , str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
+                            timeLeftStr = "%s:%s:%s" % (
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
                             self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeSpentLB").set_text(timeLeftStr)
 
                     # refresh only if full or realtime asked
@@ -1104,24 +1319,46 @@ class timekprAdminGUI(object):
                         if rKey == "ACTUAL_TIME_LEFT_CONTINUOUS":
                             # total left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeLeft.hour).rjust(2, "0"), str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoLeftContLB").set_text(timeLeftStr)
+                            timeLeftStr = "%s:%s:%s:%s" % (
+                                str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoLeftContLB").set_text(
+                                timeLeftStr
+                            )
                         # show actual time inactive
                         elif rKey == "ACTUAL_TIME_INACTIVE_SESSION":
                             # total left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"), str(timeLeft.hour).rjust(2, "0"), str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoInactiveLB").set_text(timeLeftStr)
+                            timeLeftStr = "%s:%s:%s:%s" % (
+                                str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayInfoInactiveLB").set_text(
+                                timeLeftStr
+                            )
                         # show actual PlayTime left
                         elif rKey == "ACTUAL_PLAYTIME_LEFT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (str(timeLeft.hour).rjust(2, "0") , str(timeLeft.minute).rjust(2, "0"), str(timeLeft.second).rjust(2, "0"))
-                            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLeftActualLB").set_text(timeLeftStr)
+                            timeLeftStr = "%s:%s:%s" % (
+                                str(timeLeft.hour).rjust(2, "0"),
+                                str(timeLeft.minute).rjust(2, "0"),
+                                str(timeLeft.second).rjust(2, "0"),
+                            )
+                            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLeftActualLB").set_text(
+                                timeLeftStr
+                            )
                         # show actual PlayTime count
                         elif rKey == "ACTUAL_ACTIVE_PLAYTIME_ACTIVITY_COUNT":
                             # PlayTime count
-                            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeTodaySettingsActivityCntLB").set_text(str(rValue))
+                            self._timekprAdminFormBuilder.get_object(
+                                "TimekprUserPlayTimeTodaySettingsActivityCntLB"
+                            ).set_text(str(rValue))
 
                     # info is needed when full refresh requested
                     if pInfoLvl == cons.TK_CL_INF_FULL:
@@ -1164,9 +1401,15 @@ class timekprAdminGUI(object):
                             # loop through available hours
                             for rHour, rHourMinutes in rValue.items():
                                 # add config
-                                self._tkSavedCfg["timeLimitDaysHoursActual"][day][str(rHour)] = {cons.TK_CTRL_SMIN: int(rHourMinutes[cons.TK_CTRL_SMIN]), cons.TK_CTRL_EMIN: int(rHourMinutes[cons.TK_CTRL_EMIN]), cons.TK_CTRL_UACC: bool(rHourMinutes[cons.TK_CTRL_UACC])}
+                                self._tkSavedCfg["timeLimitDaysHoursActual"][day][str(rHour)] = {
+                                    cons.TK_CTRL_SMIN: int(rHourMinutes[cons.TK_CTRL_SMIN]),
+                                    cons.TK_CTRL_EMIN: int(rHourMinutes[cons.TK_CTRL_EMIN]),
+                                    cons.TK_CTRL_UACC: bool(rHourMinutes[cons.TK_CTRL_UACC]),
+                                }
                             # set up saved config as well
-                            self._tkSavedCfg["timeLimitDaysHoursSaved"][day] = self._tkSavedCfg["timeLimitDaysHoursActual"][day].copy()
+                            self._tkSavedCfg["timeLimitDaysHoursSaved"][day] = self._tkSavedCfg[
+                                "timeLimitDaysHoursActual"
+                            ][day].copy()
                         # ## PlayTime config ##
                         elif rKey == "PLAYTIME_ENABLED":
                             # PlayTime enabled
@@ -1237,27 +1480,39 @@ class timekprAdminGUI(object):
     def applyTimekprConfig(self):
         """Apply user configuration after getting it from server"""
         # ## log level ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationLoglevelSB").set_value(self._tkSavedCfg["timekprLogLevel"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationLoglevelSB").set_value(
+            self._tkSavedCfg["timekprLogLevel"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationLoglevelSB").set_sensitive(True)
 
         # ## poll time ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationPollIntervalSB").set_value(self._tkSavedCfg["timekprPollingInterval"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationPollIntervalSB").set_value(
+            self._tkSavedCfg["timekprPollingInterval"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationPollIntervalSB").set_sensitive(True)
 
         # ## save time ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationSaveTimeSB").set_value(self._tkSavedCfg["timekprSaveTime"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationSaveTimeSB").set_value(
+            self._tkSavedCfg["timekprSaveTime"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationSaveTimeSB").set_sensitive(True)
 
         # ## termination time ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationTerminationTimeSB").set_value(self._tkSavedCfg["timekprTerminationTime"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationTerminationTimeSB").set_value(
+            self._tkSavedCfg["timekprTerminationTime"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationTerminationTimeSB").set_sensitive(True)
 
         # ## final warning time ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationWarningTimeSB").set_value(self._tkSavedCfg["timekprWarningTime"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationWarningTimeSB").set_value(
+            self._tkSavedCfg["timekprWarningTime"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationWarningTimeSB").set_sensitive(True)
 
         # ## final notification time ##
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationFinalNotificationSB").set_value(self._tkSavedCfg["timekprNotificationTime"])
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationFinalNotificationSB").set_value(
+            self._tkSavedCfg["timekprNotificationTime"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationFinalNotificationSB").set_sensitive(True)
 
         # ## tracking session types ###
@@ -1268,7 +1523,7 @@ class timekprAdminGUI(object):
         # enable editing
         for rObj in (
             "TimekprTrackingSessionsTreeView",
-            "TimekprTrackingSessionsButtonControlBX"
+            "TimekprTrackingSessionsButtonControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rObj).set_sensitive(True)
         # select first row
@@ -1284,7 +1539,7 @@ class timekprAdminGUI(object):
         # enable editing
         for rObj in (
             "TimekprExcludedSessionsTreeView",
-            "TimekprExcludedSessionsButtonControlBX"
+            "TimekprExcludedSessionsButtonControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rObj).set_sensitive(True)
         # select first row
@@ -1300,7 +1555,7 @@ class timekprAdminGUI(object):
         # enable editing
         for rObj in (
             "TimekprExcludedUsersTreeView",
-            "TimekprExcludedUsersButtonControlBX"
+            "TimekprExcludedUsersButtonControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rObj).set_sensitive(True)
         # select first row
@@ -1310,10 +1565,14 @@ class timekprAdminGUI(object):
 
         # ## PlayTime ##
         # global enabled switch
-        self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnableGlobalCB").set_active(self._tkSavedCfg["timekprPlayTimeEnabled"])
+        self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnableGlobalCB").set_active(
+            self._tkSavedCfg["timekprPlayTimeEnabled"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnableGlobalCB").set_sensitive(True)
         # global enhanced activity monitor
-        self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnhancedActivityMonitorCB").set_active(self._tkSavedCfg["timekprPlayTimeEnhancedActivityMonitorEnabled"])
+        self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnhancedActivityMonitorCB").set_active(
+            self._tkSavedCfg["timekprPlayTimeEnhancedActivityMonitorEnabled"]
+        )
         self._timekprAdminFormBuilder.get_object("TimekprPlayTimeEnhancedActivityMonitorCB").set_sensitive(True)
 
         # enable / disable controls
@@ -1325,15 +1584,17 @@ class timekprAdminGUI(object):
         self._timekprAdminFormBuilder.get_object("TimekprUserSelectionRefreshBT").set_sensitive(True)
 
         # ## allowed days ###
-        for rDay in range(1, 7+1):
+        for rDay in range(1, 7 + 1):
             # enable certain days
-            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[rDay-1][2] = (str(rDay) in self._tkSavedCfg["timeLimitDays"])
+            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[rDay - 1][2] = (
+                str(rDay) in self._tkSavedCfg["timeLimitDays"]
+            )
 
         # enable editing
         for rCtrl in (
             "TimekprWeekDaysTreeView",
             "TimekprHourIntervalsTreeView",
-            "TimekprUserConfDaySettingsSetDaysHeaderControlBX"
+            "TimekprUserConfDaySettingsSetDaysHeaderControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
 
@@ -1352,15 +1613,19 @@ class timekprAdminGUI(object):
             # calculate time
             limit = self.formatTimeStr(self._tkSavedCfg["timeLimitDaysLimits"][dayLimitIdx], True)
             # enable certain days
-            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][3] = self._tkSavedCfg["timeLimitDaysLimits"][dayLimitIdx]
+            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][3] = self._tkSavedCfg[
+                "timeLimitDaysLimits"
+            ][dayLimitIdx]
             # set appropriate label as well
-            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][4] = limit if rDay in self._tkSavedCfg["timeLimitDays"] else _NO_TIME_LABEL
+            self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][4] = (
+                limit if rDay in self._tkSavedCfg["timeLimitDays"] else _NO_TIME_LABEL
+            )
 
         # ## hour intervals ##
         # intervals themselves will be adjusted depending on selected day, we just enable them here
         for rCtrl in (
             "TimekprHourIntervalsTreeView",
-            "TimekprUserConfDaySettingsSetDaysIntervalsControlBX"
+            "TimekprUserConfDaySettingsSetDaysIntervalsControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
         # select first row (if there are intervals)
@@ -1381,12 +1646,12 @@ class timekprAdminGUI(object):
         for rCtrl in (
             "TimekprUserConfWkMonLimitsTreeView",
             "TimekprUserConfWkMonLimitsAdjustmentsBX",
-            "TimekprUserConfWkMonLimitsAdjustmentControlButtonsBX"
+            "TimekprUserConfWkMonLimitsAdjustmentControlButtonsBX",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
 
         # current day
-        currDay = datetime.now().isoweekday()-1
+        currDay = datetime.now().isoweekday() - 1
         # determine curent day and point to it
         self._timekprAdminFormBuilder.get_object("TimekprWeekDaysTreeView").set_cursor(currDay)
         self._timekprAdminFormBuilder.get_object("TimekprWeekDaysTreeView").scroll_to_cell(currDay)
@@ -1397,7 +1662,10 @@ class timekprAdminGUI(object):
         for rCtrl in (
             ("TimekprUserPlayTimeEnableCB", "playTimeEnabled"),
             ("TimekprUserPlayTimeOverrideEnableCB", "playTimeOverrideEnabled"),
-            ("TimekprUserPlayTimeUnaccountedIntervalsEnabledCB", "playTimeUnaccountedIntervalsEnabled")
+            (
+                "TimekprUserPlayTimeUnaccountedIntervalsEnabledCB",
+                "playTimeUnaccountedIntervalsEnabled",
+            ),
         ):
             # set value
             self._timekprAdminFormBuilder.get_object(rCtrl[0]).set_active(self._tkSavedCfg[rCtrl[1]])
@@ -1418,11 +1686,17 @@ class timekprAdminGUI(object):
                 dayLimitIdx = None
 
             # calculate time
-            limit = self.formatTimeStr(self._tkSavedCfg["playTimeLimitDaysLimits"][dayLimitIdx], True) if dayLimitIdx is not None else _NO_TIME_LABEL
+            limit = (
+                self.formatTimeStr(self._tkSavedCfg["playTimeLimitDaysLimits"][dayLimitIdx], True)
+                if dayLimitIdx is not None
+                else _NO_TIME_LABEL
+            )
             # enable certain days
             self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[dayIdx][2] = dayLimitIdx is not None
             # enable time limit
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[dayIdx][3] = self._tkSavedCfg["playTimeLimitDaysLimits"][dayLimitIdx] if dayLimitIdx is not None else 0
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[dayIdx][3] = (
+                self._tkSavedCfg["playTimeLimitDaysLimits"][dayLimitIdx] if dayLimitIdx is not None else 0
+            )
             # set appropriate label as well
             self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")[dayIdx][4] = limit
 
@@ -1433,7 +1707,7 @@ class timekprAdminGUI(object):
         # enable PlayTime editing
         for rCtrl in (
             "TimekprUserPlayTimeLimitsTreeView",
-            "TimekprUserPlayTimeLimitsHeaderControlBX"
+            "TimekprUserPlayTimeLimitsHeaderControlBX",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
 
@@ -1445,7 +1719,9 @@ class timekprAdminGUI(object):
             # advance index
             activityIdx += 1
             # enable certain days
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append([str(activityIdx), rAct[0], rAct[1]])
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesLS").append(
+                [str(activityIdx), rAct[0], rAct[1]]
+            )
         # enable PlayTime editing
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesTreeView").set_sensitive(True)
         # if there are activities
@@ -1458,7 +1734,7 @@ class timekprAdminGUI(object):
         for rCtrl in (
             "TimekprUserPlayTimeProcessesAdjustmentAddBT",
             "TimekprUserPlayTimeProcessesAdjustmentRemoveBT",
-            "TimekprUserPlayTimeLimitsHeaderControlBX"
+            "TimekprUserPlayTimeLimitsHeaderControlBX",
         ):
             # enable field & set button
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
@@ -1467,10 +1743,14 @@ class timekprAdminGUI(object):
         # set values for track inactive and disable notifications
         for rCtrl in (
             "TimekprUserConfTodaySettingsTrackInactiveCB",
-            "TimekprUserConfTodaySettingsHideTrayIconCB"
+            "TimekprUserConfTodaySettingsHideTrayIconCB",
         ):
             # set value
-            self._timekprAdminFormBuilder.get_object(rCtrl).set_active(self._tkSavedCfg["timeTrackInactive"] if rCtrl == "TimekprUserConfTodaySettingsTrackInactiveCB" else self._tkSavedCfg["timeHideTrayIcon"])
+            self._timekprAdminFormBuilder.get_object(rCtrl).set_active(
+                self._tkSavedCfg["timeTrackInactive"]
+                if rCtrl == "TimekprUserConfTodaySettingsTrackInactiveCB"
+                else self._tkSavedCfg["timeHideTrayIcon"]
+            )
             # enable field & set button
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(True)
 
@@ -1496,57 +1776,96 @@ class timekprAdminGUI(object):
         # ## log level ##
         control = "TimekprConfigurationLoglevelSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprLogLevel"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprLogLevel"],
+            "val": value,
+        }
 
         # ## poll time ##
         control = "TimekprConfigurationPollIntervalSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprPollingInterval"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprPollingInterval"],
+            "val": value,
+        }
 
         # ## save time ##
         control = "TimekprConfigurationSaveTimeSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprSaveTime"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprSaveTime"],
+            "val": value,
+        }
 
         # ## termination time ##
         control = "TimekprConfigurationTerminationTimeSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprTerminationTime"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprTerminationTime"],
+            "val": value,
+        }
 
         # ## final warning time ##
         control = "TimekprConfigurationWarningTimeSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprWarningTime"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprWarningTime"],
+            "val": value,
+        }
 
         # ## final notification ##
         control = "TimekprConfigurationFinalNotificationSB"
         value = self._timekprAdminFormBuilder.get_object(control).get_value_as_int()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprNotificationTime"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprNotificationTime"],
+            "val": value,
+        }
 
         # ## tracking session types ###
-        tmpArray = [str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprTrackingSessionsLS") if rIt[0] != ""]
+        tmpArray = [
+            str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprTrackingSessionsLS") if rIt[0] != ""
+        ]
         control = "TimekprTrackingSessionsLS"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["timekprTrackingSessions"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["timekprTrackingSessions"],
+            "val": tmpArray.copy(),
+        }
 
         # ## exclusion session types ##
-        tmpArray = [str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprExcludedSessionsLS") if rIt[0] != ""]
+        tmpArray = [
+            str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprExcludedSessionsLS") if rIt[0] != ""
+        ]
         control = "TimekprExcludedSessionsLS"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["timekprExcludedSessions"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["timekprExcludedSessions"],
+            "val": tmpArray.copy(),
+        }
 
         # ## excluded users ##
-        tmpArray = [str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprExcludedUsersLS") if rIt[0] != ""]
+        tmpArray = [
+            str(rIt[0]) for rIt in self._timekprAdminFormBuilder.get_object("TimekprExcludedUsersLS") if rIt[0] != ""
+        ]
         control = "TimekprExcludedUsersLS"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["timekprExcludedUsers"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["timekprExcludedUsers"],
+            "val": tmpArray.copy(),
+        }
 
         # ## global PlayTime switch ##
         control = "TimekprPlayTimeEnableGlobalCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprPlayTimeEnabled"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprPlayTimeEnabled"],
+            "val": value,
+        }
 
         # ## global PlayTime switch ##
         control = "TimekprPlayTimeEnhancedActivityMonitorCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timekprPlayTimeEnhancedActivityMonitorEnabled"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timekprPlayTimeEnhancedActivityMonitorEnabled"],
+            "val": value,
+        }
 
         # if at least one is changed
         enable = False
@@ -1563,10 +1882,14 @@ class timekprAdminGUI(object):
             self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").set_sensitive(enable)
 
             # color the buttons for ppl to see them better
-            self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
             # tab color
-            self._timekprAdminFormBuilder.get_object("TimekprConfigurationTabLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprConfigurationTabLabel").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
         # return
         return changeControl
@@ -1574,21 +1897,32 @@ class timekprAdminGUI(object):
     def calculateUserTodayControlAvailability(self):
         """Calculate user today config control availability"""
         # ## add time today ##
-        enabled = (self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetHrSB").get_value_as_int() != 0 or self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetMinSB").get_value_as_int() != 0)
+        enabled = (
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetHrSB").get_value_as_int() != 0
+            or self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetMinSB").get_value_as_int() != 0
+        )
         for rCtrl in (
             "TimekprUserConfTodaySettingsSetAddBT",
             "TimekprUserConfTodaySettingsSetSubractBT",
-            "TimekprUserConfTodaySettingsSetSetBT"
+            "TimekprUserConfTodaySettingsSetSetBT",
         ):
             self._timekprAdminFormBuilder.get_object(rCtrl).set_sensitive(enabled)
 
         # color the buttons for ppl to see them better
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetAddBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSubractBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None)
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSetBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetAddBT").modify_fg(
+            Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSubractBT").modify_fg(
+            Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None
+        )
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSetBT").modify_fg(
+            Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None
+        )
 
         # tab color
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfTodayLabel").modify_fg(
+            Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enabled else None
+        )
 
     def calculateUserConfigControlAvailability(self, pApplyControls=True):
         """Calculate user config control availability"""
@@ -1606,27 +1940,42 @@ class timekprAdminGUI(object):
         # ## time day config ##
         tmpArray = [str(rIt[0]) for rIt in limitSt if rIt[2]]
         control = "TimekprUserWeekDaysLSD"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["timeLimitDays"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["timeLimitDays"],
+            "val": tmpArray.copy(),
+        }
 
         # ## time limits per allowed days ###
         tmpArray = [rIt[3] for rIt in limitSt if rIt[2]]
         control = "TimekprUserWeekDaysLSL"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["timeLimitDaysLimits"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["timeLimitDaysLimits"],
+            "val": tmpArray.copy(),
+        }
 
         # ## intervals ###
         areIntervalsVerified = self.areHoursVerified()
         control = "TimekprHourIntervalsLS"
-        changeControl[control] = {"st": self._tkSavedCfg["timeLimitDaysHoursActual"] != self._tkSavedCfg["timeLimitDaysHoursSaved"], "val": self._tkSavedCfg["timeLimitDaysHoursActual"]}
+        changeControl[control] = {
+            "st": self._tkSavedCfg["timeLimitDaysHoursActual"] != self._tkSavedCfg["timeLimitDaysHoursSaved"],
+            "val": self._tkSavedCfg["timeLimitDaysHoursActual"],
+        }
 
         # ## week / month limits ###
         for rIt in wkMonSt:
             # week or month?
             if rIt[0] == "WK":
                 control = "TimekprUserConfWkMonLimitsLSWK"
-                changeControl[control] = {"st": rIt[2] != self._tkSavedCfg["timeLimitWeek"], "val": rIt[2]}
+                changeControl[control] = {
+                    "st": rIt[2] != self._tkSavedCfg["timeLimitWeek"],
+                    "val": rIt[2],
+                }
             elif rIt[0] == "MON":
                 control = "TimekprUserConfWkMonLimitsLSMON"
-                changeControl[control] = {"st": rIt[2] != self._tkSavedCfg["timeLimitMonth"], "val": rIt[2]}
+                changeControl[control] = {
+                    "st": rIt[2] != self._tkSavedCfg["timeLimitMonth"],
+                    "val": rIt[2],
+                }
 
         # if at least one is changed
         configChanged = False
@@ -1640,19 +1989,31 @@ class timekprAdminGUI(object):
                     break
 
             # enabled or not
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsApplyBT").set_sensitive(configChanged and areIntervalsVerified)
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsApplyBT").set_sensitive(
+                configChanged and areIntervalsVerified
+            )
 
             # color the buttons for ppl to see them better
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsApplyBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if configChanged else None)
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsApplyBT").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if configChanged else None
+            )
 
         # enable / disable verify
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsSetDaysIntervalsVerifyBT").set_sensitive(not areIntervalsVerified)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsSetDaysIntervalsVerifyBT").set_sensitive(
+            not areIntervalsVerified
+        )
 
         # color the buttons for ppl to see them better
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsSetDaysIntervalsVerifyBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if not areIntervalsVerified else None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsSetDaysIntervalsVerifyBT").modify_fg(
+            Gtk.StateFlags.NORMAL,
+            Gdk.color_parse("red") if not areIntervalsVerified else None,
+        )
 
         # tab color
-        self._timekprAdminFormBuilder.get_object("TimekprUserConfDailyLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if (configChanged or not areIntervalsVerified) else None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserConfDailyLabel").modify_fg(
+            Gtk.StateFlags.NORMAL,
+            Gdk.color_parse("red") if (configChanged or not areIntervalsVerified) else None,
+        )
 
         # return
         return changeControl
@@ -1669,17 +2030,26 @@ class timekprAdminGUI(object):
         # ## PlayTime enabled ##
         control = "TimekprUserPlayTimeEnableCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["playTimeEnabled"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["playTimeEnabled"],
+            "val": value,
+        }
 
         # ## PlayTime override enabled ##
         control = "TimekprUserPlayTimeOverrideEnableCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["playTimeOverrideEnabled"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["playTimeOverrideEnabled"],
+            "val": value,
+        }
 
         # ## PlayTime allowed during unaccounted intervals ##
         control = "TimekprUserPlayTimeUnaccountedIntervalsEnabledCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["playTimeUnaccountedIntervalsEnabled"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["playTimeUnaccountedIntervalsEnabled"],
+            "val": value,
+        }
 
         # get stores (for use later)
         limitSt = self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS")
@@ -1689,12 +2059,18 @@ class timekprAdminGUI(object):
         # ## PlayTime day config ##
         tmpArray = [str(rIt[0]) for rIt in limitSt if rIt[2]]
         control = "TimekprUserPlayTimeLimitsLSD"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["playTimeLimitDays"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["playTimeLimitDays"],
+            "val": tmpArray.copy(),
+        }
 
         # ## PlayTime limits per allowed days ###
         tmpArray = [rIt[3] for rIt in limitSt if rIt[2]]
         control = "TimekprUserPlayTimeLimitsLSL"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["playTimeLimitDaysLimits"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["playTimeLimitDaysLimits"],
+            "val": tmpArray.copy(),
+        }
 
         # ## PlayTime activities ###
         tmpArray = []
@@ -1707,7 +2083,10 @@ class timekprAdminGUI(object):
                 # add mask and description
                 tmpArray.append([rIt[1], rIt[2]])
         control = "TimekprUserPlayTimeProcessesLS"
-        changeControl[control] = {"st": tmpArray != self._tkSavedCfg["playTimeActivities"], "val": tmpArray.copy()}
+        changeControl[control] = {
+            "st": tmpArray != self._tkSavedCfg["playTimeActivities"],
+            "val": tmpArray.copy(),
+        }
 
         # if at least one is changed
         enable = False
@@ -1724,10 +2103,14 @@ class timekprAdminGUI(object):
             self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").set_sensitive(enable)
 
             # color the buttons for ppl to see them better
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
             # tab color
-            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLabel").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
         # return
         return changeControl
@@ -1740,25 +2123,53 @@ class timekprAdminGUI(object):
         # ## Track inactive enabled ##
         control = "TimekprUserConfTodaySettingsTrackInactiveCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timeTrackInactive"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timeTrackInactive"],
+            "val": value,
+        }
 
         # ## Hide try icon enabled ##
         control = "TimekprUserConfTodaySettingsHideTrayIconCB"
         value = self._timekprAdminFormBuilder.get_object(control).get_active()
-        changeControl[control] = {"st": value != self._tkSavedCfg["timeHideTrayIcon"], "val": value}
+        changeControl[control] = {
+            "st": value != self._tkSavedCfg["timeHideTrayIcon"],
+            "val": value,
+        }
 
         # ## Lockout type / interval ##
         control = "TimekprUserConfAddOptsLockoutType"
         # get lockout type
         lockoutType = self.getSelectedLockoutType()
         # intervals
-        hrFrom = str(self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB").get_value_as_int()) if lockoutType == cons.TK_CTRL_RES_W else "0"
-        hrTo = str(self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB").get_value_as_int()) if lockoutType == cons.TK_CTRL_RES_W else "23"
+        hrFrom = (
+            str(
+                self._timekprAdminFormBuilder.get_object(
+                    "TimekprUserConfAddOptsLockoutTypeSuspendWakeFromSB"
+                ).get_value_as_int()
+            )
+            if lockoutType == cons.TK_CTRL_RES_W
+            else "0"
+        )
+        hrTo = (
+            str(
+                self._timekprAdminFormBuilder.get_object(
+                    "TimekprUserConfAddOptsLockoutTypeSuspendWakeToSB"
+                ).get_value_as_int()
+            )
+            if lockoutType == cons.TK_CTRL_RES_W
+            else "23"
+        )
         interval = "%s;%s" % (hrFrom, hrTo)
         value = (lockoutType, hrFrom, hrTo)
-        changeControl[control] = {"st": lockoutType != self._tkSavedCfg["timeLockoutType"] or interval != self._tkSavedCfg["timeWakeInterval"], "val": value}
+        changeControl[control] = {
+            "st": lockoutType != self._tkSavedCfg["timeLockoutType"]
+            or interval != self._tkSavedCfg["timeWakeInterval"],
+            "val": value,
+        }
         # interval control
-        self.controlSelectedLockoutTypeHourIntervals(interval if self.getSelectedLockoutType() == cons.TK_CTRL_RES_W else None)
+        self.controlSelectedLockoutTypeHourIntervals(
+            interval if self.getSelectedLockoutType() == cons.TK_CTRL_RES_W else None
+        )
 
         # if at least one is changed
         enable = False
@@ -1775,10 +2186,14 @@ class timekprAdminGUI(object):
             self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsApplyBT").set_sensitive(enable)
 
             # color the buttons for ppl to see them better
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsApplyBT").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsApplyBT").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
             # tab color
-            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None)
+            self._timekprAdminFormBuilder.get_object("TimekprUserConfAddOptsLabel").modify_fg(
+                Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if enable else None
+            )
 
         # return
         return changeControl
@@ -1882,7 +2297,9 @@ class timekprAdminGUI(object):
                 # ## PlayTime enhanced activity monitor ##
                 elif rKey == "TimekprPlayTimeEnhancedActivityMonitorCB":
                     # call server
-                    result, message = self._timekprAdminConnector.setTimekprPlayTimeEnhancedActivityMonitorEnabled(rVal["val"])
+                    result, message = self._timekprAdminConnector.setTimekprPlayTimeEnhancedActivityMonitorEnabled(
+                        rVal["val"]
+                    )
                     # successful call
                     if result == 0:
                         # set internal state
@@ -1923,7 +2340,9 @@ class timekprAdminGUI(object):
 
             # get time to add
             timeToAdjust = self._timekprAdminFormBuilder.get_object(hrSb).get_value_as_int() * cons.TK_LIMIT_PER_HOUR
-            timeToAdjust += self._timekprAdminFormBuilder.get_object(minSb).get_value_as_int() * cons.TK_LIMIT_PER_MINUTE
+            timeToAdjust += (
+                self._timekprAdminFormBuilder.get_object(minSb).get_value_as_int() * cons.TK_LIMIT_PER_MINUTE
+            )
 
             if pType == "Time":
                 # call server
@@ -1939,7 +2358,10 @@ class timekprAdminGUI(object):
                     self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_ADJUSTTIME_PROCESSED"))
                 elif pType == "PlayTime":
                     # status
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_ADJUSTTIME_PROCESSED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_PT_ADJUSTTIME_PROCESSED"),
+                    )
 
                 # reset values to form
                 for rCtrl in (hrSb, minSb):
@@ -1982,7 +2404,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeLimitWeek"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_WKMONADJUSTTIME_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_WKMONADJUSTTIME_PROCESSED"),
+                        )
                 # ## month limit ##
                 elif rKey == "TimekprUserConfWkMonLimitsLSMON":
                     # call server
@@ -1994,7 +2419,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeLimitMonth"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_WKMONADJUSTTIME_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_WKMONADJUSTTIME_PROCESSED"),
+                        )
                 # ## day config ##
                 elif rKey == "TimekprUserWeekDaysLSD":
                     # call server
@@ -2006,7 +2434,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeLimitDays"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_ALLOWEDDAYS_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_ALLOWEDDAYS_PROCESSED"),
+                        )
                 # ## limits per allowed days ###
                 elif rKey == "TimekprUserWeekDaysLSL":
                     # call server
@@ -2018,13 +2449,21 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeLimitDaysLimits"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_TIMELIMITS_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_TIMELIMITS_PROCESSED"),
+                        )
                 # ## hour allowance activities ###
                 elif rKey == "TimekprHourIntervalsLS":
                     # loop through changed day hours
                     for rDay in rVal["val"]:
                         # day changed
-                        hrs = None if self._tkSavedCfg["timeLimitDaysHoursActual"][rDay] == self._tkSavedCfg["timeLimitDaysHoursSaved"][rDay] else self._tkSavedCfg["timeLimitDaysHoursActual"][rDay]
+                        hrs = (
+                            None
+                            if self._tkSavedCfg["timeLimitDaysHoursActual"][rDay]
+                            == self._tkSavedCfg["timeLimitDaysHoursSaved"][rDay]
+                            else self._tkSavedCfg["timeLimitDaysHoursActual"][rDay]
+                        )
                         # hours changed
                         if hrs is not None:
                             # call server
@@ -2034,9 +2473,14 @@ class timekprAdminGUI(object):
                                 # cnt
                                 changeCnt += 1
                                 # set internal state
-                                self._tkSavedCfg["timeLimitDaysHoursSaved"][rDay] = self._tkSavedCfg["timeLimitDaysHoursActual"][rDay].copy()
+                                self._tkSavedCfg["timeLimitDaysHoursSaved"][rDay] = self._tkSavedCfg[
+                                    "timeLimitDaysHoursActual"
+                                ][rDay].copy()
                                 # status
-                                self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_ALLOWEDHOURS_PROCESSED"))
+                                self.setTimekprStatus(
+                                    False,
+                                    msg.getTranslation("TK_MSG_STATUS_ALLOWEDHOURS_PROCESSED"),
+                                )
                             else:
                                 # finish
                                 break
@@ -2054,7 +2498,10 @@ class timekprAdminGUI(object):
         # override messages in case more then one option was processed
         elif changeCnt > 1:
             # status
-            self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_USER_LIMIT_CONFIGURATION_SAVED"))
+            self.setTimekprStatus(
+                False,
+                msg.getTranslation("TK_MSG_STATUS_USER_LIMIT_CONFIGURATION_SAVED"),
+            )
 
         # recalc the control state
         self.calculateUserConfigControlAvailability()
@@ -2087,7 +2534,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeEnabled"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_ENABLEMENT_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_ENABLEMENT_PROCESSED"),
+                        )
                 # ## PlayTime override enabled ##
                 elif rKey == "TimekprUserPlayTimeOverrideEnableCB":
                     # call server
@@ -2099,11 +2549,16 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeOverrideEnabled"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_OVERRIDE_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_OVERRIDE_PROCESSED"),
+                        )
                 # ## PlayTime allowed during unaccounted intervals ##
                 elif rKey == "TimekprUserPlayTimeUnaccountedIntervalsEnabledCB":
                     # call server
-                    result, message = self._timekprAdminConnector.setPlayTimeUnaccountedIntervalsEnabled(userName, rVal["val"])
+                    result, message = self._timekprAdminConnector.setPlayTimeUnaccountedIntervalsEnabled(
+                        userName, rVal["val"]
+                    )
                     # successful call
                     if result == 0:
                         # cnt
@@ -2111,7 +2566,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeUnaccountedIntervalsEnabled"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_ALLOWED_UNLIMITED_INTERVALS_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_ALLOWED_UNLIMITED_INTERVALS_PROCESSED"),
+                        )
                 # ## PlayTime day config ##
                 elif rKey == "TimekprUserPlayTimeLimitsLSD":
                     # call server
@@ -2123,7 +2581,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeLimitDays"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_ALLOWEDDAYS_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_ALLOWEDDAYS_PROCESSED"),
+                        )
                 # ## PlayTime limits per allowed days ###
                 elif rKey == "TimekprUserPlayTimeLimitsLSL":
                     # call server
@@ -2135,7 +2596,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeLimitDaysLimits"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_TIMELIMITS_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_TIMELIMITS_PROCESSED"),
+                        )
                 # ## PlayTime activities ###
                 elif rKey == "TimekprUserPlayTimeProcessesLS":
                     # call server
@@ -2147,7 +2611,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["playTimeActivities"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_PT_ACTIVITIES_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_PT_ACTIVITIES_PROCESSED"),
+                        )
 
                 # if all ok
                 if result != 0:
@@ -2163,7 +2630,10 @@ class timekprAdminGUI(object):
         # override messages in case more then one option was processed
         elif changeCnt > 1:
             # status
-            self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_USER_PT_LIMIT_CONFIGURATION_SAVED"))
+            self.setTimekprStatus(
+                False,
+                msg.getTranslation("TK_MSG_STATUS_USER_PT_LIMIT_CONFIGURATION_SAVED"),
+            )
 
         # recalc the control state
         self.calculateUserPlayTimeConfigControlAvailability()
@@ -2196,7 +2666,10 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeTrackInactive"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_TRACKINACTIVE_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_TRACKINACTIVE_PROCESSED"),
+                        )
                 # ## Hide try icon enabled ##
                 elif rKey == "TimekprUserConfTodaySettingsHideTrayIconCB":
                     # call server
@@ -2208,20 +2681,31 @@ class timekprAdminGUI(object):
                         # set internal state
                         self._tkSavedCfg["timeHideTrayIcon"] = rVal["val"]
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_HIDETRAYICON_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_HIDETRAYICON_PROCESSED"),
+                        )
                 # ## Lockout type / interval ##
                 elif rKey == "TimekprUserConfAddOptsLockoutType":
                     # call server
-                    result, message = self._timekprAdminConnector.setLockoutType(userName, rVal["val"][0], rVal["val"][1], rVal["val"][2])
+                    result, message = self._timekprAdminConnector.setLockoutType(
+                        userName, rVal["val"][0], rVal["val"][1], rVal["val"][2]
+                    )
                     # successful call
                     if result == 0:
                         # cnt
                         changeCnt += 1
                         # set internal state
-                        self._tkSavedCfg["timeLockoutType"] =  rVal["val"][0]
-                        self._tkSavedCfg["timeWakeInterval"] = "%s;%s" % ( rVal["val"][1],  rVal["val"][2])
+                        self._tkSavedCfg["timeLockoutType"] = rVal["val"][0]
+                        self._tkSavedCfg["timeWakeInterval"] = "%s;%s" % (
+                            rVal["val"][1],
+                            rVal["val"][2],
+                        )
                         # print success message
-                        self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_LOCKOUTTYPE_PROCESSED"))
+                        self.setTimekprStatus(
+                            False,
+                            msg.getTranslation("TK_MSG_STATUS_LOCKOUTTYPE_PROCESSED"),
+                        )
 
                 # if all ok
                 if result != 0:
@@ -2237,7 +2721,10 @@ class timekprAdminGUI(object):
         # override messages in case more then one option was processed
         elif changeCnt > 1:
             # status
-            self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_USER_ADDOPTS_CONFIGURATION_SAVED"))
+            self.setTimekprStatus(
+                False,
+                msg.getTranslation("TK_MSG_STATUS_USER_ADDOPTS_CONFIGURATION_SAVED"),
+            )
 
         # recalc the control state
         self.calculateUserAdditionalConfigControlAvailability()
@@ -2253,7 +2740,7 @@ class timekprAdminGUI(object):
         lstLen = len(lstSt)
 
         # check if the last one is not empty (no need to add more empty rows)
-        if lstLen > 0 and lstSt[lstLen-1][0] != "":
+        if lstLen > 0 and lstSt[lstLen - 1][0] != "":
             # add empty item
             lstSt.append([""])
             # scroll to end
@@ -2354,7 +2841,12 @@ class timekprAdminGUI(object):
         self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").modify_fg(Gtk.StateFlags.NORMAL, None)
 
         # tab color
-        self._timekprAdminFormBuilder.get_object("TimekprConfigurationTabLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").get_sensitive() else None)
+        self._timekprAdminFormBuilder.get_object("TimekprConfigurationTabLabel").modify_fg(
+            Gtk.StateFlags.NORMAL,
+            Gdk.color_parse("red")
+            if self._timekprAdminFormBuilder.get_object("TimekprConfigurationApplyBT").get_sensitive()
+            else None,
+        )
 
         # process setting
         self.applyTimekprConfigurationChanges()
@@ -2394,7 +2886,11 @@ class timekprAdminGUI(object):
         # disable button so it cannot be triggered again
         self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetAddBT").set_sensitive(False)
         # get choice
-        type = "Time" if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active() else "PlayTime"
+        type = (
+            "Time"
+            if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active()
+            else "PlayTime"
+        )
         # process setting
         self.applyUserTodayConfigurationChanges(type, "+")
 
@@ -2403,7 +2899,11 @@ class timekprAdminGUI(object):
         # disable button so it cannot be triggered again
         self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSubractBT").set_sensitive(False)
         # get choice
-        type = "Time" if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active() else "PlayTime"
+        type = (
+            "Time"
+            if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active()
+            else "PlayTime"
+        )
         # process setting
         self.applyUserTodayConfigurationChanges(type, "-")
 
@@ -2412,7 +2912,11 @@ class timekprAdminGUI(object):
         # disable button so it cannot be triggered again
         self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsSetSetBT").set_sensitive(False)
         # get choice
-        type = "Time" if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active() else "PlayTime"
+        type = (
+            "Time"
+            if self._timekprAdminFormBuilder.get_object("TimekprUserConfTodaySettingsChoiceTimeRB").get_active()
+            else "PlayTime"
+        )
         # process setting
         self.applyUserTodayConfigurationChanges(type, "=")
 
@@ -2465,8 +2969,14 @@ class timekprAdminGUI(object):
         """Verify and set daily values"""
         pass
         # store
-        limitsSt = self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLimitsLS" if pIsPlayTime else "TimekprWeekDaysLS")
-        controlFnc = self.calculateUserPlayTimeConfigControlAvailability if pIsPlayTime else self.calculateUserConfigControlAvailability
+        limitsSt = self._timekprAdminFormBuilder.get_object(
+            "TimekprUserPlayTimeLimitsLS" if pIsPlayTime else "TimekprWeekDaysLS"
+        )
+        controlFnc = (
+            self.calculateUserPlayTimeConfigControlAvailability
+            if pIsPlayTime
+            else self.calculateUserConfigControlAvailability
+        )
         # value before
         secsBefore = limitsSt[path][3]
         # def
@@ -2501,10 +3011,12 @@ class timekprAdminGUI(object):
 
     def verifyAndCalcLimit(self, pLimitStr, pLimitType):
         """Parse user entered limit"""
+
         # add limits
         def _addLimit(pSecs, pAddSecs):
             # add limits
             return pAddSecs if pSecs is None else pSecs + pAddSecs
+
         # def
         secs = None
         # determine interval type and calculate seconds according to it
@@ -2512,23 +3024,54 @@ class timekprAdminGUI(object):
             # days to weeks/month
             if pLimitType in ("w", "m") and _DAY_HOUR_MIN_SEC_REGEXP.match(pLimitStr):
                 # calculate seconds
-                secs = min(_addLimit(secs, int(_DAY_HOUR_MIN_SEC_REGEXP.sub(r"\4", pLimitStr))), cons.TK_LIMIT_PER_MINUTE)
+                secs = min(
+                    _addLimit(secs, int(_DAY_HOUR_MIN_SEC_REGEXP.sub(r"\4", pLimitStr))),
+                    cons.TK_LIMIT_PER_MINUTE,
+                )
             # days to weeks/month
             if pLimitType in ("w", "m", "d") and _DAY_HOUR_MIN_REGEXP.match(pLimitStr):
                 # calculate minutes
-                secs = min(_addLimit(secs, int(_DAY_HOUR_MIN_REGEXP.sub(r"\3", pLimitStr)) * (cons.TK_LIMIT_PER_MINUTE if pLimitType != "d" else 1)), cons.TK_LIMIT_PER_HOUR if pLimitType != "d" else cons.TK_LIMIT_PER_MINUTE)
+                secs = min(
+                    _addLimit(
+                        secs,
+                        int(_DAY_HOUR_MIN_REGEXP.sub(r"\3", pLimitStr))
+                        * (cons.TK_LIMIT_PER_MINUTE if pLimitType != "d" else 1),
+                    ),
+                    cons.TK_LIMIT_PER_HOUR if pLimitType != "d" else cons.TK_LIMIT_PER_MINUTE,
+                )
             # hours/minutes or days/hours
             if _HOUR_MIN_REGEXP.match(pLimitStr):
                 # calculate seconds
-                secs = min(_addLimit(secs, int(_HOUR_MIN_REGEXP.sub(r"\2", pLimitStr)) * (cons.TK_LIMIT_PER_MINUTE if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_HOUR)), cons.TK_LIMIT_PER_HOUR if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_DAY)
+                secs = min(
+                    _addLimit(
+                        secs,
+                        int(_HOUR_MIN_REGEXP.sub(r"\2", pLimitStr))
+                        * (cons.TK_LIMIT_PER_MINUTE if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_HOUR),
+                    ),
+                    cons.TK_LIMIT_PER_HOUR if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_DAY,
+                )
             # hours / days
             if _HOUR_REGEXP.match(pLimitStr):
                 # calculate seconds
-                secs = min(_addLimit(secs, int(_HOUR_REGEXP.sub(r"\1", pLimitStr)) * (cons.TK_LIMIT_PER_HOUR if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_DAY)), cons.TK_LIMIT_PER_DAY if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_MONTH)
+                secs = min(
+                    _addLimit(
+                        secs,
+                        int(_HOUR_REGEXP.sub(r"\1", pLimitStr))
+                        * (cons.TK_LIMIT_PER_HOUR if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_DAY),
+                    ),
+                    cons.TK_LIMIT_PER_DAY if pLimitType in ("h", "d") else cons.TK_LIMIT_PER_MONTH,
+                )
             # no error
             if secs is not None:
                 # normalize total seconds
-                secs = min(secs, cons.TK_LIMIT_PER_MONTH if pLimitType == "m" else cons.TK_LIMIT_PER_WEEK if pLimitType == "w" else cons.TK_LIMIT_PER_DAY)
+                secs = min(
+                    secs,
+                    cons.TK_LIMIT_PER_MONTH
+                    if pLimitType == "m"
+                    else cons.TK_LIMIT_PER_WEEK
+                    if pLimitType == "w"
+                    else cons.TK_LIMIT_PER_DAY,
+                )
         except:
             # we do not care about any errors
             secs = None
@@ -2558,8 +3101,8 @@ class timekprAdminGUI(object):
         # only if there is smth selected
         if len(days) > 0:
             # go to last day (this cannot and should not be calculated for everything)
-            dayIdx = days[len(days)-1]["idx"]
-            dayNum = days[len(days)-1]["nr"]
+            dayIdx = days[len(days) - 1]["idx"]
+            dayNum = days[len(days) - 1]["nr"]
             # whether day is enabled
             enabled = self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][2]
             limit = self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")[dayIdx][3]
@@ -2578,7 +3121,19 @@ class timekprAdminGUI(object):
                     # determine which is the current hour
                     selIdx = idx if rInterval[2] <= dts <= rInterval[3] and dtd == dayNum else selIdx
                     # fill in the intervals
-                    self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append([idx, rInterval[0], rInterval[1], dayNum, rInterval[2], rInterval[3], self._ROWCOL_OK, self._ROWSTYLE_OK, rInterval[4]])
+                    self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").append(
+                        [
+                            idx,
+                            rInterval[0],
+                            rInterval[1],
+                            dayNum,
+                            rInterval[2],
+                            rInterval[3],
+                            self._ROWCOL_OK,
+                            self._ROWSTYLE_OK,
+                            rInterval[4],
+                        ]
+                    )
                     idx += 1
                 # found
                 if found:
@@ -2596,13 +3151,17 @@ class timekprAdminGUI(object):
         if limitSt[path][2]:
             # if we have limits set in background store, restore them
             if limitSt[path][0] in self._tkSavedCfg["timeLimitDays"]:
-                limitSt[path][3] = self._tkSavedCfg["timeLimitDaysLimits"][self._tkSavedCfg["timeLimitDays"].index(limitSt[path][0])]
+                limitSt[path][3] = self._tkSavedCfg["timeLimitDaysLimits"][
+                    self._tkSavedCfg["timeLimitDays"].index(limitSt[path][0])
+                ]
             else:
                 limitSt[path][3] = 0
             # format string too
             limitSt[path][4] = self.formatTimeStr(limitSt[path][3], True)
             # restore intervals from saved state
-            self._tkSavedCfg["timeLimitDaysHoursActual"][limitSt[path][0]] = self._tkSavedCfg["timeLimitDaysHoursSaved"][limitSt[path][0]].copy()
+            self._tkSavedCfg["timeLimitDaysHoursActual"][limitSt[path][0]] = self._tkSavedCfg[
+                "timeLimitDaysHoursSaved"
+            ][limitSt[path][0]].copy()
             # enable interval refresh
             self._timekprAdminFormBuilder.get_object("TimekprWeekDaysTreeView").get_selection().emit("changed")
         else:
@@ -2612,8 +3171,12 @@ class timekprAdminGUI(object):
             # intervals store
             intervalsSt = self._timekprAdminFormBuilder.get_object("TimekprWeekDaysLS")
             # change interval selection as well
-            for rHour in range(0, 23+1):
-                self._tkSavedCfg["timeLimitDaysHoursActual"][intervalsSt[path][0]][str(rHour)] = {cons.TK_CTRL_SMIN: 0, cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE, cons.TK_CTRL_UACC: False}
+            for rHour in range(0, 23 + 1):
+                self._tkSavedCfg["timeLimitDaysHoursActual"][intervalsSt[path][0]][str(rHour)] = {
+                    cons.TK_CTRL_SMIN: 0,
+                    cons.TK_CTRL_EMIN: cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_CTRL_UACC: False,
+                }
             # clear stuff and disable intervals
             self._timekprAdminFormBuilder.get_object("TimekprHourIntervalsLS").clear()
 
@@ -2668,7 +3231,7 @@ class timekprAdminGUI(object):
         addRow = True
 
         # check if the last one is not empty (no need to add more empty rows)
-        if (limitsLen > 0 and limitsSt[limitsLen-1][4] == 0 and limitsSt[limitsLen-1][5] == 0):
+        if limitsLen > 0 and limitsSt[limitsLen - 1][4] == 0 and limitsSt[limitsLen - 1][5] == 0:
             addRow = False
         # we can add the row
         if addRow:
@@ -2680,9 +3243,21 @@ class timekprAdminGUI(object):
                 self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_NODAY_SELECTED"))
             else:
                 # normalize day
-                calcDay = days[len(days)-1]["nr"]
+                calcDay = days[len(days) - 1]["nr"]
                 # add
-                limitsSt.append([-1, "", "", calcDay, 0, 0, self._ROWCOL_OK, self._ROWSTYLE_OK, False])
+                limitsSt.append(
+                    [
+                        -1,
+                        "",
+                        "",
+                        calcDay,
+                        0,
+                        0,
+                        self._ROWCOL_OK,
+                        self._ROWSTYLE_OK,
+                        False,
+                    ]
+                )
                 # scroll to end
                 limitsTw.set_cursor(limitsLen)
                 limitsTw.scroll_to_cell(limitsLen)
@@ -2761,7 +3336,9 @@ class timekprAdminGUI(object):
         if limitSt[path][2]:
             # if we have limits set in background store, restore them
             if limitSt[path][0] in self._tkSavedCfg["playTimeLimitDays"]:
-                limitSt[path][3] = self._tkSavedCfg["playTimeLimitDaysLimits"][self._tkSavedCfg["playTimeLimitDays"].index(limitSt[path][0])]
+                limitSt[path][3] = self._tkSavedCfg["playTimeLimitDaysLimits"][
+                    self._tkSavedCfg["playTimeLimitDays"].index(limitSt[path][0])
+                ]
             else:
                 limitSt[path][3] = 0
             # format string too
@@ -2783,12 +3360,12 @@ class timekprAdminGUI(object):
         addRow = True
 
         # check if the last one is not empty (no need to add more empty rows)
-        if (PTActivityLen > 0 and limitsSt[PTActivityLen-1][1] == ""):
+        if PTActivityLen > 0 and limitsSt[PTActivityLen - 1][1] == "":
             addRow = False
         # we can add the row
         if addRow:
             # get last index
-            PTActivityIdx = str(int(limitsSt[PTActivityLen-1][0]) + 1 if PTActivityLen > 0 else 1)
+            PTActivityIdx = str(int(limitsSt[PTActivityLen - 1][0]) + 1 if PTActivityLen > 0 else 1)
             # add
             limitsSt.append([PTActivityIdx, "", ""])
             # scroll to end
@@ -2811,7 +3388,7 @@ class timekprAdminGUI(object):
                     limitsSt.remove(rIt.iter)
                 elif elemIdx < rIdx:
                     # adjust next element index
-                    limitsSt[rIdx-1][0] = str(rIdx)
+                    limitsSt[rIdx - 1][0] = str(rIdx)
                 # count further
                 rIdx += 1
 
@@ -2838,10 +3415,17 @@ class timekprAdminGUI(object):
         self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").set_sensitive(False)
 
         # color the buttons for ppl to see them better
-        self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").modify_fg(Gtk.StateFlags.NORMAL, None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").modify_fg(
+            Gtk.StateFlags.NORMAL, None
+        )
 
         # tab color
-        self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLabel").modify_fg(Gtk.StateFlags.NORMAL, Gdk.color_parse("red") if self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").get_sensitive() else None)
+        self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeLabel").modify_fg(
+            Gtk.StateFlags.NORMAL,
+            Gdk.color_parse("red")
+            if self._timekprAdminFormBuilder.get_object("TimekprUserPlayTimeProcessesApplyBT").get_sensitive()
+            else None,
+        )
 
         # process setting
         self.applyUserPlayTimeConfigurationChanges()
@@ -2890,7 +3474,7 @@ class timekprAdminGUI(object):
             # wrap
             if colnum + 1 < len(columns):
                 # choose next col
-                next_column = columns[colnum + 1]               
+                next_column = columns[colnum + 1]
             else:
                 # get model
                 tmodel = treeview.get_model()
@@ -2905,9 +3489,9 @@ class timekprAdminGUI(object):
                     next_column = columns[0]
             # key handling
             if next_column is not None:
-                if keyname == 'Tab':
+                if keyname == "Tab":
                     GLib.timeout_add(1, treeview.set_cursor, path, next_column, True)
-                elif keyname == 'Escape':
+                elif keyname == "Escape":
                     pass
 
     # --------------- helper methods for signal methods --------------- #
@@ -2920,26 +3504,117 @@ class timekprAdminGUI(object):
         if pType == "PlayTimeLimits":
             tw = "TimekprUserPlayTimeLimitsTreeView"
             ls = "TimekprUserPlayTimeLimitsLS"
-            rb = [["TimekprUserPlayTimeLimitsHrRB", cons.TK_LIMIT_PER_HOUR, cons.TK_LIMIT_PER_DAY, 3, 4, self.calculateUserPlayTimeConfigControlAvailability, True, False],
-                ["TimekprUserPlayTimeLimitsMinRB", cons.TK_LIMIT_PER_MINUTE, cons.TK_LIMIT_PER_DAY, 3, 4, self.calculateUserPlayTimeConfigControlAvailability, True, False]]
+            rb = [
+                [
+                    "TimekprUserPlayTimeLimitsHrRB",
+                    cons.TK_LIMIT_PER_HOUR,
+                    cons.TK_LIMIT_PER_DAY,
+                    3,
+                    4,
+                    self.calculateUserPlayTimeConfigControlAvailability,
+                    True,
+                    False,
+                ],
+                [
+                    "TimekprUserPlayTimeLimitsMinRB",
+                    cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_LIMIT_PER_DAY,
+                    3,
+                    4,
+                    self.calculateUserPlayTimeConfigControlAvailability,
+                    True,
+                    False,
+                ],
+            ]
         elif pType == "DailyLimits":
             tw = "TimekprWeekDaysTreeView"
             ls = "TimekprWeekDaysLS"
-            rb = [["TimekprUserTimeLimitsHrRB", cons.TK_LIMIT_PER_HOUR, cons.TK_LIMIT_PER_DAY, 3, 4, self.calculateUserConfigControlAvailability, True, False],
-                ["TimekprUserTimeLimitsMinRB", cons.TK_LIMIT_PER_MINUTE, cons.TK_LIMIT_PER_DAY, 3, 4, self.calculateUserConfigControlAvailability, True, False]]
+            rb = [
+                [
+                    "TimekprUserTimeLimitsHrRB",
+                    cons.TK_LIMIT_PER_HOUR,
+                    cons.TK_LIMIT_PER_DAY,
+                    3,
+                    4,
+                    self.calculateUserConfigControlAvailability,
+                    True,
+                    False,
+                ],
+                [
+                    "TimekprUserTimeLimitsMinRB",
+                    cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_LIMIT_PER_DAY,
+                    3,
+                    4,
+                    self.calculateUserConfigControlAvailability,
+                    True,
+                    False,
+                ],
+            ]
         elif pType == "WeekMonthLimits":
             tw = "TimekprUserConfWkMonLimitsTreeView"
             ls = "TimekprUserConfWkMonLimitsLS"
-            rb = [["TimekprUserConfWkMonLimitsAdjustmentDayRB", cons.TK_LIMIT_PER_DAY, None, 2, 3, self.calculateUserConfigControlAvailability, True, True],
-                ["TimekprUserConfWkMonLimitsAdjustmentHrRB", cons.TK_LIMIT_PER_HOUR, None, 2, 3, self.calculateUserConfigControlAvailability, True, True],
-                ["TimekprUserConfWkMonLimitsAdjustmentMinRB", cons.TK_LIMIT_PER_MINUTE, None, 2, 3, self.calculateUserConfigControlAvailability, True, True]]
+            rb = [
+                [
+                    "TimekprUserConfWkMonLimitsAdjustmentDayRB",
+                    cons.TK_LIMIT_PER_DAY,
+                    None,
+                    2,
+                    3,
+                    self.calculateUserConfigControlAvailability,
+                    True,
+                    True,
+                ],
+                [
+                    "TimekprUserConfWkMonLimitsAdjustmentHrRB",
+                    cons.TK_LIMIT_PER_HOUR,
+                    None,
+                    2,
+                    3,
+                    self.calculateUserConfigControlAvailability,
+                    True,
+                    True,
+                ],
+                [
+                    "TimekprUserConfWkMonLimitsAdjustmentMinRB",
+                    cons.TK_LIMIT_PER_MINUTE,
+                    None,
+                    2,
+                    3,
+                    self.calculateUserConfigControlAvailability,
+                    True,
+                    True,
+                ],
+            ]
         elif pType == "Intervals":
             tw = "TimekprHourIntervalsTreeView"
             ls = "TimekprHourIntervalsLS"
-            rb = [["TimekprUserConfDaySettingsSetDaysIntervalsHrRB", cons.TK_LIMIT_PER_HOUR, cons.TK_LIMIT_PER_DAY, None, None, self.calculateUserConfigControlAvailability, False, False],
-                ["TimekprUserConfDaySettingsSetDaysIntervalsMinRB", cons.TK_LIMIT_PER_MINUTE, cons.TK_LIMIT_PER_DAY, None, None, self.calculateUserConfigControlAvailability, False, False]]
+            rb = [
+                [
+                    "TimekprUserConfDaySettingsSetDaysIntervalsHrRB",
+                    cons.TK_LIMIT_PER_HOUR,
+                    cons.TK_LIMIT_PER_DAY,
+                    None,
+                    None,
+                    self.calculateUserConfigControlAvailability,
+                    False,
+                    False,
+                ],
+                [
+                    "TimekprUserConfDaySettingsSetDaysIntervalsMinRB",
+                    cons.TK_LIMIT_PER_MINUTE,
+                    cons.TK_LIMIT_PER_DAY,
+                    None,
+                    None,
+                    self.calculateUserConfigControlAvailability,
+                    False,
+                    False,
+                ],
+            ]
             # depending on selected items
-            isFrom = self._timekprAdminFormBuilder.get_object("TimekprUserConfDaySettingsSetDaysIntervalsFromRB").get_active()
+            isFrom = self._timekprAdminFormBuilder.get_object(
+                "TimekprUserConfDaySettingsSetDaysIntervalsFromRB"
+            ).get_active()
             # set seconds and display idx
             for rIdx in range(0, len(rb)):
                 # depending whether start or end is selected we change that
@@ -2988,7 +3663,9 @@ class timekprAdminGUI(object):
                     # in case of intervals, we need to manage the end / start of it too
                     if pType == "Intervals":
                         # now check the other end whether start is later than end (from both sides)
-                        if (isFrom and limitsSt[idx][adj[3]] > limitsSt[idx][adj[8]]) or (not isFrom and limitsSt[idx][adj[3]] < limitsSt[idx][adj[8]]):
+                        if (isFrom and limitsSt[idx][adj[3]] > limitsSt[idx][adj[8]]) or (
+                            not isFrom and limitsSt[idx][adj[3]] < limitsSt[idx][adj[8]]
+                        ):
                             # equalize
                             limitsSt[idx][adj[8]] = limitsSt[idx][adj[3]]
                         # format string
@@ -3060,16 +3737,27 @@ class timekprAdminGUI(object):
                         # this is it
                         intervalOverlaps = True
                     # check whether user tries to insert iterval that doesn'y overlaps with start / end hours from other intervals, but are on the same day
-                    elif int(fromSecs/cons.TK_LIMIT_PER_HOUR) <= int(secondsFrom/cons.TK_LIMIT_PER_HOUR) <= int(toSecs/cons.TK_LIMIT_PER_HOUR) and int(secondsFrom/cons.TK_LIMIT_PER_HOUR) * cons.TK_LIMIT_PER_HOUR not in (secondsTo, toSecs):
+                    elif int(fromSecs / cons.TK_LIMIT_PER_HOUR) <= int(secondsFrom / cons.TK_LIMIT_PER_HOUR) <= int(
+                        toSecs / cons.TK_LIMIT_PER_HOUR
+                    ) and int(secondsFrom / cons.TK_LIMIT_PER_HOUR) * cons.TK_LIMIT_PER_HOUR not in (secondsTo, toSecs):
                         # this is it
                         intervalHourConflictStart = True
                     # check whether user tries to insert iterval that doesn'y overlaps with start / end hours from other intervals, but are on the same day
-                    elif int(fromSecs/cons.TK_LIMIT_PER_HOUR) <= int(secondsTo/cons.TK_LIMIT_PER_HOUR) <= int(toSecs/cons.TK_LIMIT_PER_HOUR) and int(secondsTo/cons.TK_LIMIT_PER_HOUR) * cons.TK_LIMIT_PER_HOUR not in (secondsTo, toSecs):
+                    elif int(fromSecs / cons.TK_LIMIT_PER_HOUR) <= int(secondsTo / cons.TK_LIMIT_PER_HOUR) <= int(
+                        toSecs / cons.TK_LIMIT_PER_HOUR
+                    ) and int(secondsTo / cons.TK_LIMIT_PER_HOUR) * cons.TK_LIMIT_PER_HOUR not in (secondsTo, toSecs):
                         # this is it
                         intervalHourConflictEnd = True
 
                 # get final result whether intervals are ok
-                result = (intervalOverlaps or intervalHourConflictStart or intervalHourConflictEnd or intervalDuplicate or intervalSameStartEnd or intervalStartEndMismatch)
+                result = (
+                    intervalOverlaps
+                    or intervalHourConflictStart
+                    or intervalHourConflictEnd
+                    or intervalDuplicate
+                    or intervalSameStartEnd
+                    or intervalStartEndMismatch
+                )
                 # if we have errors
                 if intervalsSt[rIdx][7] != result or result:
                     # mark offending row
@@ -3094,17 +3782,35 @@ class timekprAdminGUI(object):
             if result:
                 # set status message if fail
                 if intervalOverlaps:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVAL_OVERLAP_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVAL_OVERLAP_DETECTED"),
+                    )
                 elif intervalHourConflictStart:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVALSTART_CONFLICT_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVALSTART_CONFLICT_DETECTED"),
+                    )
                 elif intervalHourConflictEnd:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVALEND_CONFLICT_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVALEND_CONFLICT_DETECTED"),
+                    )
                 elif intervalDuplicate:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVAL_DUPLICATE_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVAL_DUPLICATE_DETECTED"),
+                    )
                 elif intervalSameStartEnd:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVAL_STARTENDEQUAL_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVAL_STARTENDEQUAL_DETECTED"),
+                    )
                 elif intervalStartEndMismatch:
-                    self.setTimekprStatus(False, msg.getTranslation("TK_MSG_STATUS_INTERVAL_ENDLESSTHANSTART_DETECTED"))
+                    self.setTimekprStatus(
+                        False,
+                        msg.getTranslation("TK_MSG_STATUS_INTERVAL_ENDLESSTHANSTART_DETECTED"),
+                    )
                 else:
                     # sort
                     self.sortHourIntervals()
@@ -3153,23 +3859,34 @@ class timekprAdminGUI(object):
                     # hour
                     calcHour = str(calcTime.hour)
                     # build up hour
-                    self._tkSavedCfg["timeLimitDaysHoursActual"][day][calcHour] = {cons.TK_CTRL_SMIN: calcTime.minute, cons.TK_CTRL_EMIN: None, cons.TK_CTRL_UACC: rIt[8]}
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][day][calcHour] = {
+                        cons.TK_CTRL_SMIN: calcTime.minute,
+                        cons.TK_CTRL_EMIN: None,
+                        cons.TK_CTRL_UACC: rIt[8],
+                    }
                     # calc end of the hour
-                    timeToSubtract = min(cons.TK_LIMIT_PER_HOUR - calcTime.minute * cons.TK_LIMIT_PER_MINUTE, totalSeconds)
+                    timeToSubtract = min(
+                        cons.TK_LIMIT_PER_HOUR - calcTime.minute * cons.TK_LIMIT_PER_MINUTE,
+                        totalSeconds,
+                    )
                     # adjust time
                     calcTime += timedelta(seconds=timeToSubtract)
                     # subtract hour
                     totalSeconds -= timeToSubtract
 
                     # add end hour
-                    self._tkSavedCfg["timeLimitDaysHoursActual"][day][calcHour][cons.TK_CTRL_EMIN] = cons.TK_LIMIT_PER_MINUTE if calcTime.minute == 0 else calcTime.minute
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][day][calcHour][cons.TK_CTRL_EMIN] = (
+                        cons.TK_LIMIT_PER_MINUTE if calcTime.minute == 0 else calcTime.minute
+                    )
 
             # set this up to all selected rows
             for rDay in days:
                 # set to all days (except the one we modified)
                 if rDay["nr"] != day:
                     # copy config
-                    self._tkSavedCfg["timeLimitDaysHoursActual"][rDay["nr"]] = self._tkSavedCfg["timeLimitDaysHoursActual"][day].copy()
+                    self._tkSavedCfg["timeLimitDaysHoursActual"][rDay["nr"]] = self._tkSavedCfg[
+                        "timeLimitDaysHoursActual"
+                    ][day].copy()
 
     # --------------- additional and misc methods --------------- #
 
@@ -3180,7 +3897,13 @@ class timekprAdminGUI(object):
         elif os.geteuid() == 0:
             # copy to clipboard and show message
             Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(cons.TK_DEV_SUPPORT_PAGE, -1)
-            tkrMsg = Gtk.MessageDialog(parent=self._timekprAdminForm, flags=Gtk.DialogFlags.MODAL, type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, message_format="\nDonations link copied to clipbard!\nPlease paste the address in internet browser.\nThanks for your support!")
+            tkrMsg = Gtk.MessageDialog(
+                parent=self._timekprAdminForm,
+                flags=Gtk.DialogFlags.MODAL,
+                type=Gtk.MessageType.INFO,
+                buttons=Gtk.ButtonsType.OK,
+                message_format="\nDonations link copied to clipbard!\nPlease paste the address in internet browser.\nThanks for your support!",
+            )
             tkrMsg.run()
             tkrMsg.destroy()
         else:

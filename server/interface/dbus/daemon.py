@@ -41,7 +41,7 @@ class timekprDaemon(dbus.service.Object):
         log.log(cons.TK_LOG_LEVEL_INFO, "start init dbus daemon")
 
         # get our bus
-        self._timekprBus = (dbus.SessionBus() if (cons.TK_DEV_ACTIVE and cons.TK_DEV_BUS == "ses") else dbus.SystemBus())
+        self._timekprBus = dbus.SessionBus() if (cons.TK_DEV_ACTIVE and cons.TK_DEV_BUS == "ses") else dbus.SystemBus()
         # get our bus name (where clients will find us)
         self._timekprBusName = dbus.service.BusName(cons.TK_DBUS_BUS_NAME, bus=self._timekprBus, replace_existing=True)
         # init DBUS
@@ -81,7 +81,12 @@ class timekprDaemon(dbus.service.Object):
         self._timekprConfig.logMainConfiguration()
 
         # init logging
-        log.setLogging(self._timekprConfig.getTimekprLogLevel(), self._timekprConfig.getTimekprLogfileDir(), cons.TK_LOG_OWNER_SRV, "")
+        log.setLogging(
+            self._timekprConfig.getTimekprLogLevel(),
+            self._timekprConfig.getTimekprLogfileDir(),
+            cons.TK_LOG_OWNER_SRV,
+            "",
+        )
 
         # in case we are dealing with logind
         if self._timekprLoginManagerName == "L1":
@@ -134,9 +139,15 @@ class timekprDaemon(dbus.service.Object):
             try:
                 self.checkUsers()
             except Exception:
-                log.log(cons.TK_LOG_LEVEL_INFO, "---=== ERROR in \"executeTimekprWorker\" working on users ===---")
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    '---=== ERROR in "executeTimekprWorker" working on users ===---',
+                )
                 log.log(cons.TK_LOG_LEVEL_INFO, traceback.format_exc())
-                log.log(cons.TK_LOG_LEVEL_INFO, "---=== ERROR in \"executeTimekprWorker\" working on users ===---")
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    '---=== ERROR in "executeTimekprWorker" working on users ===---',
+                )
 
             # periodically flush the file
             log.autoFlushLogFile()
@@ -147,10 +158,19 @@ class timekprDaemon(dbus.service.Object):
             execCnt += 1
             execLen += perf
 
-            log.log(cons.TK_LOG_LEVEL_INFO, "--- end working on users (ela: %s) ---" % (str(perf)))
-            log.log(cons.TK_LOG_LEVEL_DEBUG, "--- perf: avg ela: %s, loadavg: %s, %s, %s ---" % (str(execLen/execCnt), lavg[0], lavg[1], lavg[2]))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "--- end working on users (ela: %s) ---" % (str(perf)),
+            )
+            log.log(
+                cons.TK_LOG_LEVEL_DEBUG,
+                "--- perf: avg ela: %s, loadavg: %s, %s, %s ---" % (str(execLen / execCnt), lavg[0], lavg[1], lavg[2]),
+            )
             # take a polling pause (try to do that exactly every 3 secs)
-            time.sleep(self._timekprConfig.getTimekprPollTime() - min(time.time() - dtsm, self._timekprConfig.getTimekprPollTime() / 2))
+            time.sleep(
+                self._timekprConfig.getTimekprPollTime()
+                - min(time.time() - dtsm, self._timekprConfig.getTimekprPollTime() / 2)
+            )
 
         log.log(cons.TK_LOG_LEVEL_INFO, "worker shut down")
         # finish logging
@@ -182,7 +202,10 @@ class timekprDaemon(dbus.service.Object):
         # if we had a disaster, remove all users because connection to DBUS was lost
         if wasConnectionLost:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "IMPORTANT WARNING: due to lost DBUS connection, all users are de-initialized (including from DBUS) and re-initalized from saved state")
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "IMPORTANT WARNING: due to lost DBUS connection, all users are de-initialized (including from DBUS) and re-initalized from saved state",
+            )
             # remove them from dbus
             for rUser in self._timekprUserList:
                 # remove from DBUS
@@ -202,15 +225,27 @@ class timekprDaemon(dbus.service.Object):
             # login manager is system user, we do these checks only for system users
             if not userhelper.isUserValid(userDict[cons.TK_CTRL_UID], userDict[cons.TK_CTRL_UNAME]):
                 # sys user
-                log.log(cons.TK_LOG_LEVEL_INFO, "NOTE: system or mismatched user \"%s\" explicitly excluded" % (rUserName))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'NOTE: system or mismatched user "%s" explicitly excluded' % (rUserName),
+                )
                 # try to get login manager VT (if not already found)
                 self._timekprLoginManager.determineLoginManagerVT(rUserName, userDict[cons.TK_CTRL_UPATH])
             # if username is in exclusion list, additionally verify that username is not a sysuser / login manager (this is somewhat obsolete now)
-            elif rUserName in self._timekprConfig.getTimekprUsersExcl() and rUserName not in userhelper.getTimekprLoginManagers():
-                log.log(cons.TK_LOG_LEVEL_INFO, "NOTE: user \"%s\" explicitly excluded" % (rUserName))
+            elif (
+                rUserName in self._timekprConfig.getTimekprUsersExcl()
+                and rUserName not in userhelper.getTimekprLoginManagers()
+            ):
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'NOTE: user "%s" explicitly excluded' % (rUserName),
+                )
             # if not in, we add it
             elif rUserName not in self._timekprUserList:
-                log.log(cons.TK_LOG_LEVEL_INFO, "NOTE: we have a new user \"%s\"" % (rUserName))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'NOTE: we have a new user "%s"' % (rUserName),
+                )
                 # add user
                 self._timekprUserList[rUserName] = timekprUser(
                     self._timekprBusName,
@@ -218,7 +253,7 @@ class timekprDaemon(dbus.service.Object):
                     userDict[cons.TK_CTRL_UNAME],
                     userDict[cons.TK_CTRL_UPATH],
                     self._timekprConfig,
-                    self._timekprPlayTimeConfig
+                    self._timekprPlayTimeConfig,
                 )
 
                 # adjust config
@@ -231,7 +266,7 @@ class timekprDaemon(dbus.service.Object):
 
         # get rid of users which left
         for rUserName in removableUsers:
-            log.log(cons.TK_LOG_LEVEL_INFO, "NOTE: user \"%s\" has gone" % (rUserName))
+            log.log(cons.TK_LOG_LEVEL_INFO, 'NOTE: user "%s" has gone' % (rUserName))
             # save everything for the user
             self._timekprUserList[rUserName].saveSpent()
             self._timekprUserList[rUserName].deInitUser()
@@ -248,7 +283,9 @@ class timekprDaemon(dbus.service.Object):
             self._timekprUserList[rUserName].refreshTimekprRuntimeVariables()
 
             # adjust time spent
-            userActiveEffective, userActiveActual, userScreenLocked = self._timekprUserList[rUserName].adjustTimeSpentActual(self._timekprConfig)
+            userActiveEffective, userActiveActual, userScreenLocked = self._timekprUserList[
+                rUserName
+            ].adjustTimeSpentActual(self._timekprConfig)
             # recalculate time left
             self._timekprUserList[rUserName].recalculateTimeLeft()
             # process actual user session variable validation
@@ -269,33 +306,77 @@ class timekprDaemon(dbus.service.Object):
                 if isPTEnabled and isPTActive:
                     # if there is no time left (compare to almost ultimate answer)
                     # or hour is unaccounted and PT is not allowed in those hours
-                    if (isPTAccounted and timeLeftPT < 0.0042) or (timeHourUnaccounted and not self._timekprUserList[rUserName].getUserPlayTimeUnaccountedIntervalsEnabled()):
+                    if (isPTAccounted and timeLeftPT < 0.0042) or (
+                        timeHourUnaccounted
+                        and not self._timekprUserList[rUserName].getUserPlayTimeUnaccountedIntervalsEnabled()
+                    ):
                         # killing processes
                         self._timekprPlayTimeConfig.killPlayTimeProcesses(self._timekprUserList[rUserName].getUserId())
                     else:
                         # active count
-                        timePTActivityCnt = self._timekprPlayTimeConfig.getMatchedUserProcessCnt(self._timekprUserList[rUserName].getUserId())
+                        timePTActivityCnt = self._timekprPlayTimeConfig.getMatchedUserProcessCnt(
+                            self._timekprUserList[rUserName].getUserId()
+                        )
             # set process count (in case PT was disable in-flight or it has changed)
             self._timekprUserList[rUserName].setPlayTimeActiveActivityCnt(timePTActivityCnt)
 
             # logging
-            log.log(cons.TK_LOG_LEVEL_DEBUG, "user \"%s\", active: %s/%s/%s (act/eff/lck), huacc: %s, tleft: %i" % (rUserName, str(userActiveActual), str(userActiveEffective), str(userScreenLocked), str(timeHourUnaccounted), timeLeftInARow))
+            log.log(
+                cons.TK_LOG_LEVEL_DEBUG,
+                'user "%s", active: %s/%s/%s (act/eff/lck), huacc: %s, tleft: %i'
+                % (
+                    rUserName,
+                    str(userActiveActual),
+                    str(userActiveEffective),
+                    str(userScreenLocked),
+                    str(timeHourUnaccounted),
+                    timeLeftInARow,
+                ),
+            )
 
             # process actions if user is in the restrictions list
             if rUserName in self._timekprUserRestrictionList:
                 # (internal idle killing switch) + user is not active + there is a time available today (opposing to in a row)
-                if ((not userActiveActual and timeLeftToday > self._timekprConfig.getTimekprTerminationTime()) or timeHourUnaccounted) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D):
-                    log.log(cons.TK_LOG_LEVEL_INFO, "SAVING user \"%s\" from ending his sessions / shutdown" % (rUserName))
+                if (
+                    (not userActiveActual and timeLeftToday > self._timekprConfig.getTimekprTerminationTime())
+                    or timeHourUnaccounted
+                ) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                    cons.TK_CTRL_RES_T,
+                    cons.TK_CTRL_RES_K,
+                    cons.TK_CTRL_RES_D,
+                ):
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        'SAVING user "%s" from ending his sessions / shutdown' % (rUserName),
+                    )
                     # remove from death list
                     self._timekprUserRestrictionList.pop(rUserName)
                 # if restricted time has passed for hard restrictions, we need to lift the restriction
-                elif (timeLeftInARow > self._timekprConfig.getTimekprTerminationTime() or timeHourUnaccounted) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D):
-                    log.log(cons.TK_LOG_LEVEL_INFO, "RELEASING terminate / kill / shutdown from user \"%s\"" % (rUserName))
+                elif (
+                    timeLeftInARow > self._timekprConfig.getTimekprTerminationTime() or timeHourUnaccounted
+                ) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                    cons.TK_CTRL_RES_T,
+                    cons.TK_CTRL_RES_K,
+                    cons.TK_CTRL_RES_D,
+                ):
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        'RELEASING terminate / kill / shutdown from user "%s"' % (rUserName),
+                    )
                     # remove from restriction list
                     self._timekprUserRestrictionList.pop(rUserName)
                 # if restricted time has passed for soft restrictions, we need to lift the restriction
-                elif (timeLeftInARow > self._timekprConfig.getTimekprTerminationTime() or timeHourUnaccounted) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_L, cons.TK_CTRL_RES_S, cons.TK_CTRL_RES_W):
-                    log.log(cons.TK_LOG_LEVEL_INFO, "RELEASING lock / suspend from user \"%s\"" % (rUserName))
+                elif (
+                    timeLeftInARow > self._timekprConfig.getTimekprTerminationTime() or timeHourUnaccounted
+                ) and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                    cons.TK_CTRL_RES_L,
+                    cons.TK_CTRL_RES_S,
+                    cons.TK_CTRL_RES_W,
+                ):
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        'RELEASING lock / suspend from user "%s"' % (rUserName),
+                    )
                     # remove from restriction list
                     self._timekprUserRestrictionList.pop(rUserName)
                 # update restriction stats
@@ -303,28 +384,56 @@ class timekprDaemon(dbus.service.Object):
                     # update active states for restriction routines
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USACT] = userActiveActual
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USLCK] = userScreenLocked
-                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = max(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] - 1, 0)
+                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = max(
+                        self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] - 1,
+                        0,
+                    )
                     # only if user is active / screen is not locked
-                    if ((userActiveActual and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D))
-                    or (not userScreenLocked and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_S, cons.TK_CTRL_RES_L, cons.TK_CTRL_RES_W))):
+                    if (
+                        userActiveActual
+                        and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]
+                        in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D)
+                    ) or (
+                        not userScreenLocked
+                        and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]
+                        in (cons.TK_CTRL_RES_S, cons.TK_CTRL_RES_L, cons.TK_CTRL_RES_W)
+                    ):
                         # update active states for restriction routines
-                        self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] = max(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] - 1, 0)
+                        self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] = max(
+                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] - 1,
+                            0,
+                        )
 
             # ## FILL IN USER RESTRICTIONS ##
 
             # if user has very few time left, we need to enforce limits: Lock screen / Sleep computer / Shutdown computer / Terminate sessions
-            if timeLeftInARow <= self._timekprConfig.getTimekprTerminationTime() and not timeHourUnaccounted and rUserName not in self._timekprUserRestrictionList and userActiveActual:
-                log.log(cons.TK_LOG_LEVEL_DEBUG, "INFO: user \"%s\" has got restrictions..." % (rUserName))
+            if (
+                timeLeftInARow <= self._timekprConfig.getTimekprTerminationTime()
+                and not timeHourUnaccounted
+                and rUserName not in self._timekprUserRestrictionList
+                and userActiveActual
+            ):
+                log.log(
+                    cons.TK_LOG_LEVEL_DEBUG,
+                    'INFO: user "%s" has got restrictions...' % (rUserName),
+                )
                 # add user to restrictions list
                 self._timekprUserRestrictionList[rUserName] = {
                     cons.TK_CTRL_UPATH: self._timekprUserList[rUserName].getUserPathOnBus(),  # user path on dbus
-                    cons.TK_CTRL_FCNTD: max(timeLeftInARow, self._timekprConfig.getTimekprTerminationTime()),  # final countdown
-                    cons.TK_CTRL_RESTY: self._timekprUserList[rUserName].getUserLockoutType(),  # restricton type: lock, suspend, suspendwake, terminate, kill, shutdown
+                    cons.TK_CTRL_FCNTD: max(
+                        timeLeftInARow, self._timekprConfig.getTimekprTerminationTime()
+                    ),  # final countdown
+                    cons.TK_CTRL_RESTY: self._timekprUserList[
+                        rUserName
+                    ].getUserLockoutType(),  # restricton type: lock, suspend, suspendwake, terminate, kill, shutdown
                     cons.TK_CTRL_RTDEL: 0,  # retry delay before next attempt to enforce restrictions
                     cons.TK_CTRL_RTDEA: 0,  # retry delay (additional delay for lock in case of suspend)
                     cons.TK_CTRL_USACT: userActiveActual,  # whether user is actually active
                     cons.TK_CTRL_USLCK: userScreenLocked,  # whether user screen is locked
-                    cons.TK_CTRL_USWKU: self._timekprUserList[rUserName].findNextAvailableIntervalStart() if self._timekprUserList[rUserName].getUserLockoutType() == cons.TK_CTRL_RES_W and timeLeftToday > timeLeftInARow else None
+                    cons.TK_CTRL_USWKU: self._timekprUserList[rUserName].findNextAvailableIntervalStart()
+                    if self._timekprUserList[rUserName].getUserLockoutType() == cons.TK_CTRL_RES_W
+                    and timeLeftToday > timeLeftInARow
+                    else None,
                 }
                 # in case this is first restriction we need to initiate restriction process
                 if len(self._timekprUserRestrictionList) == 1:
@@ -343,21 +452,57 @@ class timekprDaemon(dbus.service.Object):
             try:
                 self._timekprUserList[pUserName].processFinalWarning(pFinalNotificationType, pSecondsLeft)
             except Exception:
-                log.log(cons.TK_LOG_LEVEL_INFO, "ERROR sending notification while terminating users:\n%s" % (traceback.format_exc()))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    "ERROR sending notification while terminating users:\n%s" % (traceback.format_exc()),
+                )
 
         # loop through users to be killed
         for rUserName in self._timekprUserRestrictionList:
-            log.log(cons.TK_LOG_LEVEL_INFO, "RESTRICTIONS, usr: \"%s\", cntd: %i, del: %i, dea: %i" % (rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD], self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL], self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA]))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                'RESTRICTIONS, usr: "%s", cntd: %i, del: %i, dea: %i'
+                % (
+                    rUserName,
+                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD],
+                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL],
+                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA],
+                ),
+            )
             # ## check which restriction is needed ##
             # we are going to TERMINATE user sessions
-            if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K, cons.TK_CTRL_RES_D):
+            if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                cons.TK_CTRL_RES_T,
+                cons.TK_CTRL_RES_K,
+                cons.TK_CTRL_RES_D,
+            ):
                 # log that we are going to terminate user sessions
                 if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] <= 0:
-                    log.log(cons.TK_LOG_LEVEL_INFO, "%s approaching in %s secs" % ("TERMINATE" if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_T else ("KILL" if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_K else "SHUTDOWN"), str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])))
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        "%s approaching in %s secs"
+                        % (
+                            "TERMINATE"
+                            if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_T
+                            else (
+                                "KILL"
+                                if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_K
+                                else "SHUTDOWN"
+                            ),
+                            str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD]),
+                        ),
+                    )
                     # send messages only when certain time is left
-                    if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= self._timekprConfig.getTimekprFinalWarningTime():
+                    if (
+                        self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD]
+                        <= self._timekprConfig.getTimekprFinalWarningTime()
+                    ):
                         # final warning
-                        _processFinalWarning(rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY], self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])
+                        _processFinalWarning(
+                            rUserName,
+                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY],
+                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD],
+                        )
                     # time to die
                     if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= 0:
                         # set restriction for repetitive kill
@@ -367,23 +512,40 @@ class timekprDaemon(dbus.service.Object):
                         # terminate user sessions
                         try:
                             # term
-                            if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_T, cons.TK_CTRL_RES_K):
+                            if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                                cons.TK_CTRL_RES_T,
+                                cons.TK_CTRL_RES_K,
+                            ):
                                 # terminate
-                                self._timekprLoginManager.terminateUserSessions(rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_UPATH], self._timekprConfig, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY])
+                                self._timekprLoginManager.terminateUserSessions(
+                                    rUserName,
+                                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_UPATH],
+                                    self._timekprConfig,
+                                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY],
+                                )
                             # shut
                             elif self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_D:
                                 # shutdown
                                 self._timekprLoginManager.shutdownComputer(rUserName)
                         except Exception:
-                            log.log(cons.TK_LOG_LEVEL_INFO, "ERROR killing sessions: %s" % (traceback.format_exc()))
+                            log.log(
+                                cons.TK_LOG_LEVEL_INFO,
+                                "ERROR killing sessions: %s" % (traceback.format_exc()),
+                            )
             # we are going to LOCK user sessions
             elif self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_L:
                 # is user active
-                isUserInactive = (not self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USACT] or self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USLCK])
+                isUserInactive = (
+                    not self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USACT]
+                    or self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USLCK]
+                )
                 # check if user has locked the screen
                 if isUserInactive and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] <= 0:
                     # we are going lock user sessions
-                    log.log(cons.TK_LOG_LEVEL_INFO, "time is up, but user \"%s\" not active, not enforcing the lock" % (rUserName))
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        'time is up, but user "%s" not active, not enforcing the lock' % (rUserName),
+                    )
                     # set restriction for repetitive lock
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
                 # lock must be enforced only if user is active
@@ -391,27 +553,50 @@ class timekprDaemon(dbus.service.Object):
                     # continue if there is no delay
                     if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] <= 0:
                         # log
-                        log.log(cons.TK_LOG_LEVEL_INFO, "LOCK approaching in %s secs" % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])))
+                        log.log(
+                            cons.TK_LOG_LEVEL_INFO,
+                            "LOCK approaching in %s secs"
+                            % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])),
+                        )
                         # send messages only when certain time is left
-                        if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= self._timekprConfig.getTimekprFinalWarningTime():
+                        if (
+                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD]
+                            <= self._timekprConfig.getTimekprFinalWarningTime()
+                        ):
                             # final warning
-                            _processFinalWarning(rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY], self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])
+                            _processFinalWarning(
+                                rUserName,
+                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY],
+                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD],
+                            )
                         # time to lock
                         if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= 0:
                             # set restriction for repetitive lock
                             self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
                             # log lock
-                            log.log(cons.TK_LOG_LEVEL_INFO, "time is up for user \"%s\", enforcing the LOCK" % (rUserName))
+                            log.log(
+                                cons.TK_LOG_LEVEL_INFO,
+                                'time is up for user "%s", enforcing the LOCK' % (rUserName),
+                            )
                             # lock computer
                             self._timekprUserList[rUserName].lockUserSessions()
             # we are going to SUSPEND user sessions
-            elif self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (cons.TK_CTRL_RES_S, cons.TK_CTRL_RES_W):
+            elif self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] in (
+                cons.TK_CTRL_RES_S,
+                cons.TK_CTRL_RES_W,
+            ):
                 # is user active
-                isUserInactive = (not self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USACT] or self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USLCK])
+                isUserInactive = (
+                    not self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USACT]
+                    or self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USLCK]
+                )
                 # check if user has locked the screen
                 if isUserInactive and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] <= 0:
                     # we are going lock user sessions
-                    log.log(cons.TK_LOG_LEVEL_INFO, "time is up, but user \"%s\" not active, not enforcing the suspend" % (rUserName))
+                    log.log(
+                        cons.TK_LOG_LEVEL_INFO,
+                        'time is up, but user "%s" not active, not enforcing the suspend' % (rUserName),
+                    )
                     # set restriction for repetitive lock when suspending
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
                 # suspend / lock must be enforced only if user is active
@@ -419,17 +604,31 @@ class timekprDaemon(dbus.service.Object):
                     # continue if there is no delay
                     if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] <= 0:
                         # log
-                        log.log(cons.TK_LOG_LEVEL_INFO, "SUSPEND approaching in %s secs" % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])))
+                        log.log(
+                            cons.TK_LOG_LEVEL_INFO,
+                            "SUSPEND approaching in %s secs"
+                            % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])),
+                        )
                         # send messages only when certain time is left
-                        if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= self._timekprConfig.getTimekprFinalWarningTime():
+                        if (
+                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD]
+                            <= self._timekprConfig.getTimekprFinalWarningTime()
+                        ):
                             # final warning
-                            _processFinalWarning(rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY], self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])
+                            _processFinalWarning(
+                                rUserName,
+                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY],
+                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD],
+                            )
                     # time to suspend
                     if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] <= 0:
                         # check if we have a delay before initiating actions
                         if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] <= 0:
                             # log suspend
-                            log.log(cons.TK_LOG_LEVEL_INFO, "time is up for user \"%s\", enforcing the SUSPEND" % (rUserName))
+                            log.log(
+                                cons.TK_LOG_LEVEL_INFO,
+                                'time is up for user "%s", enforcing the SUSPEND' % (rUserName),
+                            )
                             # set restriction for repetitive lock when suspending
                             self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
                             # set restriction for repetitive suspend
@@ -437,32 +636,75 @@ class timekprDaemon(dbus.service.Object):
                             # set up wake time if that was set
                             if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU] is not None:
                                 # set up
-                                if userhelper.setWakeUpByRTC(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]):
-                                    log.log(cons.TK_LOG_LEVEL_INFO, "wake up time is SET at %i (%s) on behalf of user \"%s\"" % (self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU], datetime.fromtimestamp(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]).strftime(cons.TK_LOG_DATETIME_FORMAT), rUserName))
+                                if userhelper.setWakeUpByRTC(
+                                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]
+                                ):
+                                    log.log(
+                                        cons.TK_LOG_LEVEL_INFO,
+                                        'wake up time is SET at %i (%s) on behalf of user "%s"'
+                                        % (
+                                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU],
+                                            datetime.fromtimestamp(
+                                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]
+                                            ).strftime(cons.TK_LOG_DATETIME_FORMAT),
+                                            rUserName,
+                                        ),
+                                    )
                                 else:
-                                    log.log(cons.TK_LOG_LEVEL_INFO, "wake up time at %i (%s) could NOT be set on behalf of user \"%s\"" % (self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU], datetime.fromtimestamp(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]).strftime(cons.TK_LOG_DATETIME_FORMAT), rUserName))
+                                    log.log(
+                                        cons.TK_LOG_LEVEL_INFO,
+                                        'wake up time at %i (%s) could NOT be set on behalf of user "%s"'
+                                        % (
+                                            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU],
+                                            datetime.fromtimestamp(
+                                                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_USWKU]
+                                            ).strftime(cons.TK_LOG_DATETIME_FORMAT),
+                                            rUserName,
+                                        ),
+                                    )
                             # suspend computer
                             self._timekprLoginManager.suspendComputer(rUserName)
                         # do not enforce lock right away after suspend, wait a little
-                        elif cons.TK_CTRL_SCDEL - cons.TK_CTRL_LCDEL > self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] > 0 and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] <= 0:
+                        elif (
+                            cons.TK_CTRL_SCDEL - cons.TK_CTRL_LCDEL
+                            > self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL]
+                            > 0
+                            and self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] <= 0
+                        ):
                             # log suspend lock
-                            log.log(cons.TK_LOG_LEVEL_INFO, "time is up for user \"%s\", enforcing the SUSPEND LOCK (SUSPEND in %i iterations)" % (rUserName, self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL]))
+                            log.log(
+                                cons.TK_LOG_LEVEL_INFO,
+                                'time is up for user "%s", enforcing the SUSPEND LOCK (SUSPEND in %i iterations)'
+                                % (
+                                    rUserName,
+                                    self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL],
+                                ),
+                            )
                             # set restriction for repetitive lock when suspending
                             self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
                             # if delay is still in place, just lock the screen
                             self._timekprUserList[rUserName].lockUserSessions()
             else:
-                log.log(cons.TK_LOG_LEVEL_INFO, "WARN: unsupported restriction type \"%s\"" % (self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]))
+                log.log(
+                    cons.TK_LOG_LEVEL_INFO,
+                    'WARN: unsupported restriction type "%s"'
+                    % (self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]),
+                )
 
             # decrease time for restrictions
-            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] = max(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] - 1, 0)
+            self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] = max(
+                self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD] - 1, 0
+            )
 
-        log.log(cons.TK_LOG_LEVEL_INFO, "RESTRICTIONS, completed with: %s" % (str(len(self._timekprUserRestrictionList) > 0)))
+        log.log(
+            cons.TK_LOG_LEVEL_INFO,
+            "RESTRICTIONS, completed with: %s" % (str(len(self._timekprUserRestrictionList) > 0)),
+        )
 
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "finish user killer")
 
         # return whether to keep trying to enforce restrictions
-        return (len(self._timekprUserRestrictionList) > 0)
+        return len(self._timekprUserRestrictionList) > 0
 
     # --------------- helper methods --------------- #
 
@@ -498,7 +740,9 @@ class timekprDaemon(dbus.service.Object):
             # PlayTime left today
             pUserConfigurationStore["ACTUAL_PLAYTIME_LEFT_DAY"] = playTimeLeft
             # active PlayTime activity count
-            pUserConfigurationStore["ACTUAL_ACTIVE_PLAYTIME_ACTIVITY_COUNT"] = pTimekprUser.getPlayTimeActiveActivityCnt()
+            pUserConfigurationStore["ACTUAL_ACTIVE_PLAYTIME_ACTIVITY_COUNT"] = (
+                pTimekprUser.getPlayTimeActiveActivityCnt()
+            )
 
     # ## --------------- DBUS / communication methods --------------- ## #
     # --------------- simple user time limits methods accessible by any --------------- #
@@ -543,7 +787,11 @@ class timekprDaemon(dbus.service.Object):
 
     # --------------- simple user session attributes accessible by any --------------- #
 
-    @dbus.service.method(cons.TK_DBUS_USER_SESSION_ATTRIBUTE_INTERFACE, in_signature="ssss", out_signature="is")
+    @dbus.service.method(
+        cons.TK_DBUS_USER_SESSION_ATTRIBUTE_INTERFACE,
+        in_signature="ssss",
+        out_signature="is",
+    )
     def processUserSessionAttributes(self, pUserName, pWhat, pKey, pValue):
         """Request to verify or set user session attributes (returns error in case no user and the like)"""
         # result
@@ -581,7 +829,10 @@ class timekprDaemon(dbus.service.Object):
             userList = timekprUStore.getSavedUserList(self._timekprConfig.getTimekprConfigDir())
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -605,7 +856,9 @@ class timekprDaemon(dbus.service.Object):
                 # check the user and it's configuration
                 userConfigProcessor = timekprUserConfigurationProcessor(pUserName, self._timekprConfig)
                 # load config
-                result, message, userConfigurationStore = userConfigProcessor.getSavedUserInformation(pInfoLvl, pUserName in self._timekprUserList)
+                result, message, userConfigurationStore = userConfigProcessor.getSavedUserInformation(
+                    pInfoLvl, pUserName in self._timekprUserList
+                )
 
             # additionally, if realtime needed
             if pInfoLvl in (cons.TK_CL_INF_FULL, cons.TK_CL_INF_RT) and pUserName in self._timekprUserList:
@@ -613,7 +866,10 @@ class timekprDaemon(dbus.service.Object):
                 self._getUserActualTimeInformation(self._timekprUserList[pUserName], userConfigurationStore)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -642,7 +898,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -651,7 +910,11 @@ class timekprDaemon(dbus.service.Object):
         # result
         return result, message
 
-    @dbus.service.method(cons.TK_DBUS_USER_ADMIN_INTERFACE, in_signature="ssa{sa{si}}", out_signature="is")
+    @dbus.service.method(
+        cons.TK_DBUS_USER_ADMIN_INTERFACE,
+        in_signature="ssa{sa{si}}",
+        out_signature="is",
+    )
     def setAllowedHours(self, pUserName, pDayNumber, pHourList):
         """Set up allowed hours for the user"""
         """This sets allowed hours for user for particular day
@@ -671,7 +934,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -698,7 +964,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -726,7 +995,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -754,7 +1026,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -784,7 +1059,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -809,7 +1087,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -834,7 +1115,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -860,10 +1144,15 @@ class timekprDaemon(dbus.service.Object):
             # check if we have this user
             if pUserName in self._timekprUserList:
                 # inform the user immediately
-                self._timekprUserList[pUserName].adjustTimeSpentFromControl(pSilent=False, pPreserveSpent=(pOperation != "="))
+                self._timekprUserList[pUserName].adjustTimeSpentFromControl(
+                    pSilent=False, pPreserveSpent=(pOperation != "=")
+                )
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -893,7 +1182,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -913,7 +1205,9 @@ class timekprDaemon(dbus.service.Object):
             userConfigProcessor = timekprUserConfigurationProcessor(pUserName, self._timekprConfig)
 
             # load config
-            result, message = userConfigProcessor.checkAndSetPlayTimeLimitOverride(True if bool(pPlayTimeLimitOverride) else False)
+            result, message = userConfigProcessor.checkAndSetPlayTimeLimitOverride(
+                True if bool(pPlayTimeLimitOverride) else False
+            )
 
             # check if we have this user
             if pUserName in self._timekprUserList:
@@ -921,7 +1215,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -941,7 +1238,9 @@ class timekprDaemon(dbus.service.Object):
             userConfigProcessor = timekprUserConfigurationProcessor(pUserName, self._timekprConfig)
 
             # load config
-            result, message = userConfigProcessor.checkAndSetPlayTimeUnaccountedIntervalsEnabled(True if bool(pPlayTimeUnaccountedIntervalsEnabled) else False)
+            result, message = userConfigProcessor.checkAndSetPlayTimeUnaccountedIntervalsEnabled(
+                True if bool(pPlayTimeUnaccountedIntervalsEnabled) else False
+            )
 
             # check if we have this user
             if pUserName in self._timekprUserList:
@@ -949,7 +1248,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -976,7 +1278,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1003,7 +1308,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1029,7 +1337,10 @@ class timekprDaemon(dbus.service.Object):
                 self._timekprUserList[pUserName].adjustLimitsFromConfig(False)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1055,10 +1366,15 @@ class timekprDaemon(dbus.service.Object):
             # check if we have this user
             if pUserName in self._timekprUserList:
                 # inform the user immediately
-                self._timekprUserList[pUserName].adjustTimeSpentFromControl(pSilent=False, pPreserveSpent=(pOperation != "="))
+                self._timekprUserList[pUserName].adjustTimeSpentFromControl(
+                    pSilent=False, pPreserveSpent=(pOperation != "=")
+                )
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1082,7 +1398,10 @@ class timekprDaemon(dbus.service.Object):
             result, message, timekprConfig = mainConfigurationProcessor.getSavedTimekprConfiguration()
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1110,7 +1429,10 @@ class timekprDaemon(dbus.service.Object):
             log.setLogLevel(pLogLevel)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1134,7 +1456,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprPollTime(pPollTimeSecs)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1158,7 +1483,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprSaveTime(pSaveTimeSecs)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1182,7 +1510,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprTrackInactive(pTrackInactive)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1208,7 +1539,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprTerminationTime(pTerminationTimeSecs)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1232,7 +1566,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprFinalWarningTime(pFinalWarningTimeSecs)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1250,13 +1587,18 @@ class timekprDaemon(dbus.service.Object):
             mainConfigurationProcessor = timekprConfigurationProcessor()
 
             # check and set config
-            result, message = mainConfigurationProcessor.checkAndSetTimekprFinalNotificationTime(pFinalNotificationTimeSecs)
+            result, message = mainConfigurationProcessor.checkAndSetTimekprFinalNotificationTime(
+                pFinalNotificationTimeSecs
+            )
 
             # set in memory as well
             self._timekprConfig.setTimekprFinalNotificationTime(pFinalNotificationTimeSecs)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1280,7 +1622,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprSessionsCtrl(pSessionsCtrl)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1305,7 +1650,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprSessionsExcl(pSessionsExcl)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1332,7 +1680,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprUsersExcl(pUsersExcl)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1355,7 +1706,10 @@ class timekprDaemon(dbus.service.Object):
             self._timekprConfig.setTimekprPlayTimeEnabled(pPlayTimeEnabled)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
@@ -1372,13 +1726,18 @@ class timekprDaemon(dbus.service.Object):
             mainConfigurationProcessor = timekprConfigurationProcessor()
 
             # check and set config
-            result, message = mainConfigurationProcessor.checkAndSetTimekprPlayTimeEnhancedActivityMonitorEnabled(pPlayTimeAdvancedSearchEnabled)
+            result, message = mainConfigurationProcessor.checkAndSetTimekprPlayTimeEnhancedActivityMonitorEnabled(
+                pPlayTimeAdvancedSearchEnabled
+            )
 
             # set in memory as well
             self._timekprConfig.setTimekprPlayTimeEnhancedActivityMonitorEnabled(pPlayTimeAdvancedSearchEnabled)
         except Exception as unexpectedException:
             # logging
-            log.log(cons.TK_LOG_LEVEL_INFO, "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)))
+            log.log(
+                cons.TK_LOG_LEVEL_INFO,
+                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+            )
 
             # result
             result = -1
