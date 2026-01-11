@@ -7,7 +7,7 @@ name = "timekpr-next"
 version = "0.5.8"
 description = "Keep control of computer usage - screen time managing application"
 readme = "README.md"
-requires-python = ">= 3.9"
+requires-python = ">= 3.12"
 authors = [{ name = "Eduards Bezverhijs" }]
 keywords = ["timekpr", "parental-control", "screen-time", "time-management"]
 license = { text = "GPL-3.0-or-later" }
@@ -26,23 +26,53 @@ prek = "^0.2.27"
 pyright = "^1.1.405"
 
 [tool.poetry.group.test.dependencies]
-pytest = "^8.3.0"
+pytest = "^9.0.0"
+pytest-cov = "^7.0.0"
 coverage = "^7.6.0"
 
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-# Legacy project with system-installed dependencies (gi, dbus, timekpr)
-# Use basic type checking mode to avoid errors on missing imports
-typeCheckingMode = "off"
-# Alternatively, disable specific problematic checks:
-# reportMissingImports = false
-# reportMissingModuleSource = false
-# reportOptionalMemberAccess = false
-# reportPossiblyUnboundVariable = false
-# reportAttributeAccessIssue = false
-# reportOptionalIterable = false
-# reportArgumentType = false
+pythonVersion = "3.12"
+# Enable basic type checking mode for incremental type safety
+typeCheckingMode = "basic"
+# Suppress errors for system-installed dependencies (gi, dbus, timekpr)
+reportMissingImports = false
+reportMissingModuleSource = false
+# Suppress errors that are prevalent in the legacy codebase
+# These will be addressed incrementally in future milestones
+reportOptionalMemberAccess = false
+reportAttributeAccessIssue = false
+reportOptionalIterable = false
+reportArgumentType = false
+reportPossiblyUnbound = false
+reportInvalidStringEscapeSequence = false
+reportCallIssue = false
+reportOperatorIssue = false
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+addopts = ["-ra", "-q", "--strict-markers"]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "unit: Unit tests",
+  "integration: Integration tests",
+  "slow: Slow tests",
+]
+
+[tool.coverage.run]
+source = ["client", "common", "server"]
+branch = true
+omit = ["tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]
+show_missing = true
 
 [tool.ruff]
 # Ruff configuration is in ruff.toml

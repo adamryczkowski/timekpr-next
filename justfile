@@ -73,8 +73,13 @@ setup: install-deps install-hooks
 test:
     #!/usr/bin/env bash
     set -euo pipefail
-    poetry run coverage run -m pytest -q
-    poetry run coverage report -m
+    poetry run pytest --cov --cov-report=term-missing -q
+
+# Run tests without coverage (faster for development)
+test-quick:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    poetry run pytest -q
 
 # Static type checking
 typecheck:

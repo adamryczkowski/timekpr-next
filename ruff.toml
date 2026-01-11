@@ -1,8 +1,8 @@
 # Ruff configuration for Timekpr-nExT
 # See https://docs.astral.sh/ruff/configuration/
 
-# Target Python version
-target-version = "py39"
+# Target Python version (updated for Milestone 0 modernization)
+target-version = "py312"
 
 # Line length
 line-length = 120
