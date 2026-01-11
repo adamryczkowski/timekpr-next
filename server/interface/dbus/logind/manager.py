@@ -75,7 +75,7 @@ class timekprUserLoginManager(object):
         except Exception as exc:
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "ERROR: error getting DBUS login manager: %s" % (exc),
+                "ERROR: error getting DBUS login manager: {}".format(exc),
             )
             # reset connections
             self._login1ManagerInterface = None
@@ -131,10 +131,10 @@ class timekprUserLoginManager(object):
             # get all properties
             for key, value in loggedInUsers.items():
                 # optimize logging
-                uNameLog = "USER: %s" % (key)
+                uNameLog = "USER: {}".format(key)
                 # values and keys
                 for keyx, valuex in value.items():
-                    uNameLog = "%s, %s: %s" % (uNameLog, keyx, valuex)
+                    uNameLog = "{}, {}: {}".format(uNameLog, keyx, valuex)
                 log.log(cons.TK_LOG_LEVEL_DEBUG, uNameLog)
 
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "finish getUserList") if not pSilent else True
@@ -210,7 +210,9 @@ class timekprUserLoginManager(object):
             except Exception as exc:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'ERROR: error getting session properties for session "%s" DBUS: %s' % (str(rUserSession[1]), exc),
+                    'ERROR: error getting session properties for session "{}" DBUS: {}'.format(
+                        str(rUserSession[1]), exc
+                    ),
                 )
 
             # free
@@ -241,9 +243,9 @@ class timekprUserLoginManager(object):
                     for rSymb in (".", "_", "-"):
                         # check for name
                         if (
-                            "%s%s" % (rSymb, rLMan) in pUserName
-                            or "%s%s%s" % (rSymb, rLMan, rSymb) in pUserName
-                            or "%s%s" % (rLMan, rSymb) in pUserName
+                            "{}{}".format(rSymb, rLMan) in pUserName
+                            or "{}{}{}".format(rSymb, rLMan, rSymb) in pUserName
+                            or "{}{}".format(rLMan, rSymb) in pUserName
                         ):
                             # we found one
                             loginManager = pUserName
@@ -257,7 +259,7 @@ class timekprUserLoginManager(object):
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "INFO: searching for login manager (%s) VTNr" % (pUserName),
+                    "INFO: searching for login manager ({}) VTNr".format(pUserName),
                 )
                 # VTNr (default)
                 loginSessionVTNr = None
@@ -278,13 +280,13 @@ class timekprUserLoginManager(object):
                     # seat is found
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        "INFO: login manager (%s) TTY found: %s" % (pUserName, self._loginManagerVTNr),
+                        "INFO: login manager ({}) TTY found: {}".format(pUserName, self._loginManagerVTNr),
                     )
             else:
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "INFO: searching for login manager, user (%s) does not look like one" % (pUserName),
+                    "INFO: searching for login manager, user ({}) does not look like one".format(pUserName),
                 )
         # in case we tried hard
         elif self._loginManagerVTNr is None and self._loginManagerVTNrRetries == cons.TK_MAX_RETRIES:
@@ -293,7 +295,7 @@ class timekprUserLoginManager(object):
             # seat is NOT found and we'll not try to find it anymore
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "INFO: login manager (%s) TTY is NOT found, giving up until restart" % (pUserName),
+                "INFO: login manager ({}) TTY is NOT found, giving up until restart".format(pUserName),
             )
 
     def switchTTY(self, pSeatId, pForce):
@@ -317,7 +319,7 @@ class timekprUserLoginManager(object):
                 willSwitchTTY = False
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "ERROR: error getting seat (%s) from DBUS: %s" % (str(pSeatId), exc),
+                    "ERROR: error getting seat ({}) from DBUS: {}".format(str(pSeatId), exc),
                 )
 
             # only if we got the seat
@@ -327,7 +329,7 @@ class timekprUserLoginManager(object):
                 login1SeatInterface = dbus.Interface(login1SeatObject, cons.TK_DBUS_SEAT_OBJECT)
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "INFO:%s switching TTY to %s" % (" (forced)" if pForce else "", self._loginManagerVTNr),
+                    "INFO:{} switching TTY to {}".format(" (forced)" if pForce else "", self._loginManagerVTNr),
                 )
                 # finally switching the TTY
                 if cons.TK_DEV_ACTIVE:
@@ -358,7 +360,7 @@ class timekprUserLoginManager(object):
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "start terminateUserSessions")
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            'inspecting "%s" userpath "%s" sessions' % (pUserName, pUserPath),
+            'inspecting "{}" userpath "{}" sessions'.format(pUserName, pUserPath),
         )
 
         # get user session list
@@ -377,8 +379,7 @@ class timekprUserLoginManager(object):
             ):
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    '(delayed 0.1 sec) killing "%s" session "%s" (%s, %s)'
-                    % (
+                    '(delayed 0.1 sec) killing "{}" session "{}" ({}, {})'.format(
                         pUserName,
                         rUserSession["sessionPath"],
                         rUserSession["sessionId"],
@@ -422,7 +423,7 @@ class timekprUserLoginManager(object):
             else:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'saving "%s" session %s (%s)' % (pUserName, rUserSession["sessionPath"], rUserSession["type"]),
+                    'saving "{}" session {} ({})'.format(pUserName, rUserSession["sessionPath"], rUserSession["type"]),
                 )
 
         # kill leftover processes (if we are killing smth)
@@ -437,7 +438,7 @@ class timekprUserLoginManager(object):
             # schedule a switch
             GLib.timeout_add_seconds(tmo, self.switchTTY, lastSeat, False)
         else:
-            log.log(cons.TK_LOG_LEVEL_INFO, "TTY switch ommitted for user %s" % (pUserName))
+            log.log(cons.TK_LOG_LEVEL_INFO, "TTY switch ommitted for user {}".format(pUserName))
 
         # cleanup
         if sessionsToKill > 0:
@@ -464,7 +465,7 @@ class timekprUserLoginManager(object):
         else:
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                'start suspendComputer in the name of "%s"' % (pUserName),
+                'start suspendComputer in the name of "{}"'.format(pUserName),
             )
             GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.Suspend, False)
 
@@ -479,6 +480,6 @@ class timekprUserLoginManager(object):
         else:
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                'start shutdownComputer in the name of "%s"' % (pUserName),
+                'start shutdownComputer in the name of "{}"'.format(pUserName),
             )
             GLib.timeout_add_seconds(0.1, self._login1ManagerInterface.PowerOff, False)

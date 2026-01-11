@@ -197,7 +197,7 @@ class timekprUser(object):
         # logging
         log.log(
             cons.TK_LOG_LEVEL_INFO,
-            'de-initialization of "%s" DBUS connections' % (self.getUserName()),
+            'de-initialization of "{}" DBUS connections'.format(self.getUserName()),
         )
         # deinit
         self._timekprUserNotification.deInitUser()
@@ -475,7 +475,7 @@ class timekprUser(object):
         if log.isDebugEnabled(cons.TK_LOG_LEVEL_EXTRA_DEBUG):
             log.log(
                 cons.TK_LOG_LEVEL_EXTRA_DEBUG,
-                "adjustLimitsFromConfig structure: %s" % (str(self._timekprUserData)),
+                "adjustLimitsFromConfig structure: {}".format(str(self._timekprUserData)),
             )
 
         # get time limits and send them out if needed
@@ -930,8 +930,7 @@ class timekprUser(object):
         if self._timekprUserData[cons.TK_CTRL_LCMOD] != userConfigLastModified:
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                'user "%s" config changed, prev/now: %s / %s'
-                % (
+                'user "{}" config changed, prev/now: {} / {}'.format(
                     self.getUserName(),
                     self._timekprUserData[cons.TK_CTRL_LCMOD].strftime(cons.TK_LOG_DATETIME_FORMAT),
                     userConfigLastModified.strftime(cons.TK_LOG_DATETIME_FORMAT),
@@ -949,8 +948,7 @@ class timekprUser(object):
             if self._timekprUserData[cons.TK_CTRL_LMOD] != userControlLastModified:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'user "%s" control changed, prev/now: %s / %s'
-                    % (
+                    'user "{}" control changed, prev/now: {} / {}'.format(
                         self.getUserName(),
                         self._timekprUserData[cons.TK_CTRL_LMOD].strftime(cons.TK_LOG_DATETIME_FORMAT),
                         userControlLastModified.strftime(cons.TK_LOG_DATETIME_FORMAT),
@@ -982,7 +980,7 @@ class timekprUser(object):
         if log.isDebugEnabled(cons.TK_LOG_LEVEL_EXTRA_DEBUG):
             log.log(
                 cons.TK_LOG_LEVEL_EXTRA_DEBUG,
-                "save spent structure: %s" % (str(self._timekprUserData[self._currentDOW])),
+                "save spent structure: {}".format(str(self._timekprUserData[self._currentDOW])),
             )
 
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "finish saveSpent")
@@ -1117,7 +1115,7 @@ class timekprUser(object):
 
         # debug
         if log.isDebugEnabled(cons.TK_LOG_LEVEL_EXTRA_DEBUG):
-            log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "TL: %s" % (str(timeLimits)))
+            log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "TL: {}".format(str(timeLimits)))
 
         # process notifications, if needed
         self._timekprUserNotification.processTimeLimits(timeLimits)
@@ -1131,7 +1129,7 @@ class timekprUser(object):
             # if there is no key, we need to set up validation key
             if pKey == "":
                 # logging
-                log.log(cons.TK_LOG_LEVEL_INFO, "session attributes request: %s" % (pWhat))
+                log.log(cons.TK_LOG_LEVEL_INFO, "session attributes request: {}".format(pWhat))
                 # generate random key
                 self._timekprUserData[cons.TK_CTRL_SCR_K] = "".join(
                     random.choice(string.ascii_uppercase + string.digits) for _ in range(16)
@@ -1149,7 +1147,7 @@ class timekprUser(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "session attributes verify: %s,%s,%s" % (pWhat, "key", pValue),
+                    "session attributes verify: {},{},{}".format(pWhat, "key", pValue),
                 )
                 # if verification is successful
                 if pKey == self._timekprUserData[cons.TK_CTRL_SCR_K]:
@@ -1161,7 +1159,7 @@ class timekprUser(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "session attributes out of order: %s,%s,%s" % (pWhat, "key", pValue),
+                    "session attributes out of order: {},{},{}".format(pWhat, "key", pValue),
                 )
                 # reset key anyway
                 self._timekprUserData[cons.TK_CTRL_SCR_K] = None
@@ -1179,7 +1177,7 @@ class timekprUser(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'send re-validation request to user "%s"' % (self.getUserName()),
+                    'send re-validation request to user "{}"'.format(self.getUserName()),
                 )
                 # send verification request
                 self.processUserSessionAttributes(cons.TK_CTRL_SCR_N, "", None)
@@ -1224,7 +1222,7 @@ class timekprUser(object):
         if res is None:
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                'there is no next interval available today for user "%s"' % (self.getUserName()),
+                'there is no next interval available today for user "{}"'.format(self.getUserName()),
             )
         # return
         return res

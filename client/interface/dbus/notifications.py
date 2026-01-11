@@ -133,12 +133,12 @@ class timekprNotifications(object):
                     # first sucess is enough
                     log.log(
                         cons.TK_LOG_LEVEL_DEBUG,
-                        "CONNECTED to DBUS %s interface" % (self.CL_CONN_NOTIF),
+                        "CONNECTED to DBUS {} interface".format(self.CL_CONN_NOTIF),
                     )
                     # log
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'INFO: connected to notification service through "%s"' % (iNames[idx]),
+                        'INFO: connected to notification service through "{}"'.format(iNames[idx]),
                     )
                     # check capabilities
                     if "sound" not in self._dbusConnections[self.CL_CONN_NOTIF][self.CL_IF].GetCapabilities():
@@ -159,7 +159,7 @@ class timekprNotifications(object):
                     # log
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'INFO: connected to notification closing callback service through "%s"' % (iNames[idx]),
+                        'INFO: connected to notification closing callback service through "{}"'.format(iNames[idx]),
                     )
                     # finish
                     break
@@ -168,8 +168,7 @@ class timekprNotifications(object):
                     # logging
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'WARNING: initiating dbus connection ("%s.%s", %s, %s), error: %s'
-                        % (
+                        'WARNING: initiating dbus connection ("{}.{}", {}, {}), error: {}'.format(
                             __name__,
                             self.initClientConnections.__name__,
                             self.CL_CONN_NOTIF,
@@ -200,7 +199,7 @@ class timekprNotifications(object):
             # log
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                'INFO: current desktop environment "%s"' % (currentDE),
+                'INFO: current desktop environment "{}"'.format(currentDE),
             )
             # transform
             currentDE = currentDE.lower().replace("x-", "")
@@ -211,12 +210,13 @@ class timekprNotifications(object):
                 if cons.TK_SCR_XDGCD_OVERRIDE[rIdx][0] in currentDE:
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'INFO: using "%s" screensaver dbus interface as a workaround'
-                        % (cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1]),
+                        'INFO: using "{}" screensaver dbus interface as a workaround'.format(
+                            cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1]
+                        ),
                     )
                     # use gnome stuff
-                    iNames.extend(["org.%s.ScreenSaver" % (cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1])])
-                    iPaths.extend(["/org/%s/ScreenSaver" % (cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1])])
+                    iNames.extend(["org.{}.ScreenSaver".format(cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1])])
+                    iPaths.extend(["/org/{}/ScreenSaver".format(cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1])])
                     # check if gnome screensaver is used (can it be used as failover?)
                     isGnomeScrUsed = (
                         (cons.TK_SCR_XDGCD_OVERRIDE[rIdx][1] == "gnome") if not isGnomeScrUsed else isGnomeScrUsed
@@ -239,11 +239,11 @@ class timekprNotifications(object):
                 if currentDE is not None and currentDE != "":
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'INFO: trying to use "%s" as screensaver dbus object' % (currentDE),
+                        'INFO: trying to use "{}" as screensaver dbus object'.format(currentDE),
                     )
                     # add
-                    iNames.extend(["org.%s.ScreenSaver" % (currentDE)])
-                    iPaths.extend(["/org/%s/ScreenSaver" % (currentDE)])
+                    iNames.extend(["org.{}.ScreenSaver".format(currentDE)])
+                    iPaths.extend(["/org/{}/ScreenSaver".format(currentDE)])
                     # check if gnome screensaver is used (can it be used as failover?)
                     isGnomeScrUsed = (currentDE == "gnome") if not isGnomeScrUsed else isGnomeScrUsed
 
@@ -274,7 +274,7 @@ class timekprNotifications(object):
                     # log
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'INFO: connected to screensaver service through "%s"' % (iNames[idx]),
+                        'INFO: connected to screensaver service through "{}"'.format(iNames[idx]),
                     )
                     # verification (Gnome has not implemented freedesktop methods, we need to verify this actually works)
                     self._dbusConnections[self.CL_CONN_SCR][self.CL_IF].GetActive()
@@ -290,8 +290,7 @@ class timekprNotifications(object):
                     # logging
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'WARNING: initiating dbus connection ("%s.%s", %s, %s), error: %s'
-                        % (
+                        'WARNING: initiating dbus connection ("{}.{}", {}, {}), error: {}'.format(
                             __name__,
                             self.initClientConnections.__name__,
                             self.CL_CONN_SCR,
@@ -305,7 +304,7 @@ class timekprNotifications(object):
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "CONNECTED to DBUS %s (%s) interface" % (self.CL_CONN_SCR, iNames[chosenIdx]),
+                    "CONNECTED to DBUS {} ({}) interface".format(self.CL_CONN_SCR, iNames[chosenIdx]),
                 )
                 # add a connection to signal
                 self._dbusConnections[self.CL_CONN_SCR][self.CL_SI] = self._userSessionBus.add_signal_receiver(
@@ -317,7 +316,7 @@ class timekprNotifications(object):
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'INFO: connected to screensaver active callback signal through "%s"' % (iNames[chosenIdx]),
+                    'INFO: connected to screensaver active callback signal through "{}"'.format(iNames[chosenIdx]),
                 )
 
         # only if screensaver is not ok
@@ -337,12 +336,12 @@ class timekprNotifications(object):
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "CONNECTED to %s DBUS %s interface" % (self.CL_CONN_TK, self.CL_IF),
+                    "CONNECTED to {} DBUS {} interface".format(self.CL_CONN_TK, self.CL_IF),
                 )
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'INFO: connected to timekpr limits service through "%s"' % (cons.TK_DBUS_USER_LIMITS_INTERFACE),
+                    'INFO: connected to timekpr limits service through "{}"'.format(cons.TK_DBUS_USER_LIMITS_INTERFACE),
                 )
                 # getting interface
                 self._dbusConnections[self.CL_CONN_TK][self.CL_IFA] = dbus.Interface(
@@ -352,13 +351,14 @@ class timekprNotifications(object):
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "CONNECTED to %s DBUS %s interface" % (self.CL_CONN_TK, self.CL_IFA),
+                    "CONNECTED to {} DBUS {} interface".format(self.CL_CONN_TK, self.CL_IFA),
                 )
                 # log
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'INFO: connected to timekpr session attributes service through "%s"'
-                    % (cons.TK_DBUS_USER_SESSION_ATTRIBUTE_INTERFACE),
+                    'INFO: connected to timekpr session attributes service through "{}"'.format(
+                        cons.TK_DBUS_USER_SESSION_ATTRIBUTE_INTERFACE
+                    ),
                 )
                 # measurement logging
                 misc.measureDBUSTimeElapsed(pStop=True, pDbusIFName=cons.TK_DBUS_USER_LIMITS_INTERFACE)
@@ -369,8 +369,7 @@ class timekprNotifications(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'WARNING: initiating dbus connection ("%s.%s", %s, %s), error: %s'
-                    % (
+                    'WARNING: initiating dbus connection ("{}.{}", {}, {}), error: {}'.format(
                         __name__,
                         self.initClientConnections.__name__,
                         self.CL_CONN_TK,
@@ -400,8 +399,7 @@ class timekprNotifications(object):
                             # connection delayed
                             log.log(
                                 cons.TK_LOG_LEVEL_INFO,
-                                "INFO: dbus connection to %s delayed for %d more times"
-                                % (rConn, self._dbusConnections[rConn][self.CL_DEL]),
+                                f"INFO: dbus connection to {rConn} delayed for {self._dbusConnections[rConn][self.CL_DEL]} more times",
                             )
                             # decrease delay
                             self._dbusConnections[rConn][self.CL_DEL] -= 1
@@ -409,13 +407,15 @@ class timekprNotifications(object):
                             # logging
                             log.log(
                                 cons.TK_LOG_LEVEL_INFO,
-                                "ERROR: failed to connect to %s dbus, trying again..." % (rConn),
+                                "ERROR: failed to connect to {} dbus, trying again...".format(rConn),
                             )
                     else:
                         # connection aborted
                         log.log(
                             cons.TK_LOG_LEVEL_INFO,
-                            "WARNING: dbus connection to %s failed, some functionality will not be available" % (rConn),
+                            "WARNING: dbus connection to {} failed, some functionality will not be available".format(
+                                rConn
+                            ),
                         )
 
         # retry
@@ -597,14 +597,7 @@ class timekprNotifications(object):
 
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                "preshow: %s, %s, %i"
-                % (
-                    msg.getTranslation(
-                        "TK_MSG_NOTIFICATION_PLAYTIME_TITLE" if pMsgType == "PlayTime" else "TK_MSG_NOTIFICATION_TITLE"
-                    ),
-                    msgStr,
-                    notificationTimeout,
-                ),
+                f"preshow: {msg.getTranslation('TK_MSG_NOTIFICATION_PLAYTIME_TITLE' if pMsgType == 'PlayTime' else 'TK_MSG_NOTIFICATION_TITLE')}, {msgStr}, {notificationTimeout}",
             )
 
             # notify through dbus
@@ -632,13 +625,13 @@ class timekprNotifications(object):
                     # logging
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'ERROR (DBUS): "%s" in "%s.%s"' % (str(dbusEx), __name__, self.notifyUser.__name__),
+                        'ERROR (DBUS): "{}" in "{}.{}"'.format(str(dbusEx), __name__, self.notifyUser.__name__),
                     )
                 else:
                     # logging
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'WARNING (DBUS): "%s" in "%s.%s"' % (str(dbusEx), __name__, self.notifyUser.__name__),
+                        'WARNING (DBUS): "{}" in "{}.{}"'.format(str(dbusEx), __name__, self.notifyUser.__name__),
                     )
 
             # save notification ID (only if message is not about PlayTime, otherwise it may dismiss standard time or vice versa)
@@ -663,7 +656,7 @@ class timekprNotifications(object):
         """Receive the signal and process the data"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "prepare verification of attributes for server: %s, %s" % (pWhat, "key"),
+            "prepare verification of attributes for server: {}, {}".format(pWhat, "key"),
         )
         # def
         value = None
@@ -682,7 +675,7 @@ class timekprNotifications(object):
         """Receive the signal and process the data"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive screensaver activity changes: %s" % (str(bool(pIsActive))),
+            "receive screensaver activity changes: {}".format(str(bool(pIsActive))),
         )
 
         # request to server for verification
@@ -692,7 +685,7 @@ class timekprNotifications(object):
         """Receive the signal and process the data"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive notification closed: %i, %i" % (pNotifId, pReason),
+            f"receive notification closed: {pNotifId}, {pReason}",
         )
 
         # check and reset which notification has changed
@@ -733,7 +726,7 @@ class timekprNotifications(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'ERROR (DBUS): "%s" in "%s.%s"' % (str(dbusEx), __name__, self.requestTimeLeft.__name__),
+                    'ERROR (DBUS): "{}" in "{}.{}"'.format(str(dbusEx), __name__, self.requestTimeLeft.__name__),
                 )
 
                 # show message to user as well
@@ -774,7 +767,7 @@ class timekprNotifications(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'ERROR (DBUS): "%s" in "%s.%s"' % (str(dbusEx), __name__, self.requestTimeLimits.__name__),
+                    'ERROR (DBUS): "{}" in "{}.{}"'.format(str(dbusEx), __name__, self.requestTimeLimits.__name__),
                 )
 
                 # show message to user as well
@@ -796,7 +789,7 @@ class timekprNotifications(object):
         if self._dbusConnections[self.CL_CONN_TK][self.CL_IFA] is not None:
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "%s session attributes" % ("requesting" if pKey is None else "verifying"),
+                f"{'requesting' if pKey is None else 'verifying'} session attributes",
             )
             # notify through dbus
             try:
@@ -825,8 +818,7 @@ class timekprNotifications(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'ERROR (DBUS): "%s" in "%s.%s"'
-                    % (
+                    'ERROR (DBUS): "{}" in "{}.{}"'.format(
                         str(dbusEx),
                         __name__,
                         self.processUserSessionAttributes.__name__,

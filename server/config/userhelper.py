@@ -208,7 +208,7 @@ class timekprUserStore(object):
                     # read first (x) lines and try to get username
                     for i in range(0, cons.TK_UNAME_SRCH_LN_LMT):
                         # check whether we have correct username
-                        if "[%s]" % (user) in confFile.readline():
+                        if "[{}]".format(user) in confFile.readline():
                             # user validated
                             userNameValidated = True
                             # found

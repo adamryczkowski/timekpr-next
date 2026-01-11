@@ -85,7 +85,7 @@ class timekprGUI(object):
 
         # set up username (this does not change)
         self._timekprConfigDialogBuilder.get_object("timekprUsernameLB").set_text(
-            "%s (%s)" % (self._userName, pUserNameFull) if pUserNameFull != "" else self._userName
+            "{} ({})".format(self._userName, pUserNameFull) if pUserNameFull != "" else self._userName
         )
 
         # this sets up columns for days config
@@ -402,7 +402,7 @@ class timekprGUI(object):
             # calculate days
             days = (pTime - cons.TK_DATETIME_START).days
             # calculate hours and mins
-            hrMin = "%s:%s" % (
+            hrMin = "{}:{}".format(
                 ("24" if pFormatType != "f" and days >= 1 else str(pTime.hour)).rjust(2, "0"),
                 str(pTime.minute).rjust(2, "0"),
             )
@@ -411,10 +411,10 @@ class timekprGUI(object):
             # final composition
             # for limit time (h:m:s)
             if pFormatType == "t":
-                timeStr = "%s:%s" % (hrMin, secs)
+                timeStr = "{}:{}".format(hrMin, secs)
             # for full time (d:h:m:s)
             else:
-                timeStr = "%s:%s:%s" % (str(days).rjust(2, "0"), hrMin, secs) if pFormatType != "s" else hrMin
+                timeStr = "{}:{}:{}".format(str(days).rjust(2, "0"), hrMin, secs) if pFormatType != "s" else hrMin
         # return
         return timeStr
 
@@ -627,7 +627,7 @@ class timekprGUI(object):
                     [
                         rKey,
                         (cons.TK_DATETIME_START + timedelta(days=int(rKey) - 1)).strftime("%A"),
-                        "%s" % (timeLimitStr),
+                        "{}".format(timeLimitStr),
                     ]
                 )
 
@@ -667,7 +667,7 @@ class timekprGUI(object):
                             [
                                 rDay[0],
                                 (cons.TK_DATETIME_START + timedelta(days=int(rDay[0]) - 1)).strftime("%A"),
-                                "%s" % (timeLimitStr),
+                                "{}".format(timeLimitStr),
                             ]
                         )
                         # if alllowed list has current day
@@ -816,7 +816,7 @@ class timekprGUI(object):
                 if not self._limitConfig[tm.get_value(ti, 0)][cons.TK_CTRL_INT]:
                     # fill in the intervals with empty values
                     self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
-                        [("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT), ""]
+                        [("{} - {}").format(_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT), ""]
                     )
                 else:
                     # fill the intervals
@@ -830,7 +830,7 @@ class timekprGUI(object):
                             # fill in the intervals with empty values
                             self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
                                 [
-                                    ("%s - %s") % (_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT),
+                                    ("{} - {}").format(_NO_TIME_LABEL_SHORT, _NO_TIME_LABEL_SHORT),
                                     "",
                                 ]
                             )
@@ -841,8 +841,7 @@ class timekprGUI(object):
                             # fill in the intervals
                             self._timekprConfigDialogBuilder.get_object("timekprAllowedDaysIntervalsLS").append(
                                 [
-                                    ("%s:%s - %s:%s")
-                                    % (
+                                    ("{}:{} - {}:{}").format(
                                         str(start.hour).rjust(2, "0"),
                                         str(start.minute).rjust(2, "0"),
                                         str(end.hour).rjust(2, "0") if r[1] < cons.TK_LIMIT_PER_DAY else "24",

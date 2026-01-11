@@ -183,14 +183,14 @@ class timekprNotificationArea(object):
                 # determine hours and minutes for PlayTime (if there is such time)
                 if pPlayTimeLeft is not None:
                     # format final time string
-                    timeLeftStr = "%s / %s" % (timeLeftStr, timeLeftStrPT)
+                    timeLeftStr = "{} / {}".format(timeLeftStr, timeLeftStrPT)
 
                 # now, if priority changes, set up icon as well
                 if isTimeChanged and self._lastUsedPriority != prio:
                     # log
                     log.log(
                         cons.TK_LOG_LEVEL_DEBUG,
-                        "changing icon for level, old: %s, new: %s" % (self._lastUsedPriority, prio),
+                        "changing icon for level, old: {}, new: {}".format(self._lastUsedPriority, prio),
                     )
                     # set up last used prio
                     self._lastUsedPriority = prio
@@ -226,13 +226,7 @@ class timekprNotificationArea(object):
             # log
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                "process PT notif, prio: %s, prevLVL: %i, lvl: %i, icoena: %s"
-                % (
-                    prio,
-                    self._lastUsedPTPriorityLvl,
-                    finLvl,
-                    self.getTrayIconEnabled(),
-                ),
+                f"process PT notif, prio: {prio}, prevLVL: {self._lastUsedPTPriorityLvl}, lvl: {finLvl}, icoena: {self.getTrayIconEnabled()}",
             )
             # if any priority is effective, determine whether we need to inform user
             if (

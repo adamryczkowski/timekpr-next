@@ -51,7 +51,7 @@ def _saveConfigFile(pConfigFile, pKeyValuePairs):
                     # in case of placeholder (value = None), just keep the line, else replace it
                     if pKeyValuePairs[key] is not None:
                         # now get the value
-                        dstLines.append("%s = %s\n" % (key, pKeyValuePairs[key]))
+                        dstLines.append("{} = {}\n".format(key, pKeyValuePairs[key]))
                         # do not add original line
                         line = None
                 else:
@@ -62,13 +62,13 @@ def _saveConfigFile(pConfigFile, pKeyValuePairs):
                 # check whether we can find the value for it
                 key = RE_ARRAYKEYFINDER.sub(r"\1", rLine.rstrip())
                 # now get the value
-                dstLines.append("%s" % (rLine))
+                dstLines.append("{}".format(rLine))
                 # if key exists
                 if key in pKeyValuePairs:
                     # append array of values
                     for rVal in pKeyValuePairs[key]:
                         # now get the value
-                        dstLines.append("%s\n" % (rVal))
+                        dstLines.append("{}\n".format(rVal))
                 # do not add original line
                 line = None
 
@@ -103,7 +103,7 @@ def _loadAndPrepareConfigFile(pConfigFileParser, pConfigFile, pLoadOnly=False):
                 # not load only
                 if not pLoadOnly:
                     # fail, move corrupted file
-                    os.rename(rFile, "%s.invalid" % (rFile))
+                    os.rename(rFile, "{}.invalid".format(rFile))
         else:
             # we do not need empty files
             if os.path.isfile(rFile) and not pLoadOnly:
@@ -186,8 +186,9 @@ class timekprConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "ERROR: could not parse main configuration file (%s) properly, will use default values"
-                % (self._configFile),
+                "ERROR: could not parse main configuration file ({}) properly, will use default values".format(
+                    self._configFile
+                ),
             )
             # init config
             self.initDefaultConfiguration()
@@ -383,8 +384,9 @@ class timekprConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "WARNING: some values in main config file (%s) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead"
-                % (self._configFile),
+                "WARNING: some values in main config file ({}) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead".format(
+                    self._configFile
+                ),
             )
             # save what we could
             self.initDefaultConfiguration(True)
@@ -394,8 +396,9 @@ class timekprConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "ERROR: some directory values in main config file (%s) could not be read, valid values and defaults used (config NOT overwritten)"
-                % (self._configFile),
+                "ERROR: some directory values in main config file ({}) could not be read, valid values and defaults used (config NOT overwritten)".format(
+                    self._configFile
+                ),
             )
 
         # clear parser
@@ -433,7 +436,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_LOG_LEVEL_INFO),
         )
         # set up param
@@ -441,7 +444,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# this defines polling time (in memory) in seconds")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_POLLTIME),
         )
         # set up param
@@ -452,7 +455,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_SAVE_INTERVAL),
         )
         # set up param
@@ -464,7 +467,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "#   new users, when created, will inherit this value")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_TRACK_INACTIVE),
         )
         # set up param
@@ -483,7 +486,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_TERMINATION_TIME),
         )
         # set up param
@@ -494,7 +497,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_FINAL_COUNTDOWN_TIME),
         )
         # set up param
@@ -505,7 +508,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_FINAL_NOTIFICATION_TIME),
         )
 
@@ -517,7 +520,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# session types timekpr will track")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_SESSION_TYPES_CTRL,
         )
         # set up param
@@ -525,7 +528,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# session types timekpr will ignore explicitly")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_SESSION_TYPES_EXCL,
         )
         # set up param
@@ -533,7 +536,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# users timekpr will ignore explicitly")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_USERS_EXCL,
         )
 
@@ -545,7 +548,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# runtime directory for timekpr user configuration files")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_CONFIG_DIR,
         )
         # set up param
@@ -553,7 +556,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# runtime directory for timekpr time control files")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_WORK_DIR,
         )
         # set up param
@@ -561,7 +564,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# directory for shared files (images, gui definitions, etc.)")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_SHARED_DIR,
         )
         # set up param
@@ -569,7 +572,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# directory for log files")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprConfig[param] if pReuseValues else cons.TK_LOGFILE_DIR,
         )
 
@@ -581,7 +584,7 @@ class timekprConfig(object):
         self._timekprConfigParser.set(section, "# whether PlayTime is enabled globally")
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_PLAYTIME_ENABLED),
         )
         # set up param
@@ -592,7 +595,7 @@ class timekprConfig(object):
         )
         self._timekprConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprConfig[param]) if pReuseValues else str(cons.TK_PLAYTIME_ENABLED),
         )
 
@@ -676,43 +679,43 @@ class timekprConfig(object):
             param = "TIMEKPR_LOGLEVEL"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_POLLTIME"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_SAVE_TIME"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_TRACK_INACTIVE"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_TERMINATION_TIME"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_FINAL_WARNING_TIME"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_FINAL_NOTIFICATION_TIME"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
 
             # log
@@ -720,32 +723,32 @@ class timekprConfig(object):
             self._timekprConfig[param] = _cleanupValue(self._timekprConfig[param])
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_SESSION_TYPES_EXCL"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_USERS_EXCL"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
 
             # log
             param = "TIMEKPR_PLAYTIME_ENABLED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
             # log
             param = "TIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprConfig[param])),
+                "  {}={}".format(param, str(self._timekprConfig[param])),
             )
         # fail
         except Exception:
@@ -950,7 +953,7 @@ class timekprUserConfig(object):
     def __init__(self, pDirectory, pUserName):
         """Initialize config"""
 
-        log.log(cons.TK_LOG_LEVEL_INFO, "init user (%s) configuration manager" % (pUserName))
+        log.log(cons.TK_LOG_LEVEL_INFO, "init user ({}) configuration manager".format(pUserName))
 
         # initialize class variables
         self._configFile = os.path.join(pDirectory, cons.TK_USER_CONFIG_FILE % (pUserName))
@@ -984,8 +987,9 @@ class timekprUserConfig(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "ERROR: could not parse the main configuration file (%s) properly, will use default values"
-                    % (self._configFile),
+                    "ERROR: could not parse the main configuration file ({}) properly, will use default values".format(
+                        self._configFile
+                    ),
                 )
                 # init config
                 self.initUserConfiguration()
@@ -995,10 +999,10 @@ class timekprUserConfig(object):
             # read
             param = "ALLOWED_HOURS"
             for i in range(1, 7 + 1):
-                resultValue, self._timekprUserConfig["%s_%s" % (param, str(i))] = _readAndNormalizeValue(
+                resultValue, self._timekprUserConfig["{}_{}".format(param, str(i))] = _readAndNormalizeValue(
                     self._timekprUserConfigParser.get,
                     section,
-                    ("%s_%s" % (param, str(i))),
+                    ("{}_{}".format(param, str(i))),
                     pDefaultValue=cons.TK_ALLOWED_HOURS,
                     pCheckValue=None,
                     pOverallSuccess=resultValue,
@@ -1088,7 +1092,7 @@ class timekprUserConfig(object):
             self._timekprUserConfig[param] = _cleanupValue(self._timekprUserConfig[param])
 
             # user PlayTime config section
-            section = "%s.%s" % (self._userName, "PLAYTIME")
+            section = "{}.{}".format(self._userName, "PLAYTIME")
             # read
             param = "PLAYTIME_ENABLED"
             resultValue, self._timekprUserConfig[param] = _readAndNormalizeValue(
@@ -1174,11 +1178,7 @@ class timekprUserConfig(object):
             # log
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                "PT: found total %i activities, valid %i"
-                % (
-                    len(appCfgKeys),
-                    len(self._timekprUserConfig["PLAYTIME_ACTIVITIES"]),
-                ),
+                f"PT: found total {len(appCfgKeys)} activities, valid {len(self._timekprUserConfig['PLAYTIME_ACTIVITIES'])}",
             )
 
             # if we could not read some values, save what we could + defaults
@@ -1186,8 +1186,9 @@ class timekprUserConfig(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "WARNING: some values in user config file (%s) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead"
-                    % (self._configFile),
+                    "WARNING: some values in user config file ({}) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead".format(
+                        self._configFile
+                    ),
                 )
                 # init config with partial values read and save what we could
                 self.initUserConfiguration(True)
@@ -1207,7 +1208,7 @@ class timekprUserConfig(object):
         """Write new sections of the file"""
         log.log(
             cons.TK_LOG_LEVEL_INFO,
-            "init default user (%s) configuration" % (self._userName),
+            "init default user ({}) configuration".format(self._userName),
         )
 
         # clear parser
@@ -1244,8 +1245,8 @@ class timekprUserConfig(object):
         for i in range(1, 7 + 1):
             self._timekprUserConfigParser.set(
                 section,
-                "%s_%s" % (param, str(i)),
-                self._timekprUserConfig["%s_%s" % (param, str(i))] if pReuseValues else cons.TK_ALLOWED_HOURS,
+                "{}_{}".format(param, str(i)),
+                self._timekprUserConfig["{}_{}".format(param, str(i))] if pReuseValues else cons.TK_ALLOWED_HOURS,
             )
         # set up param
         param = "ALLOWED_WEEKDAYS"
@@ -1255,7 +1256,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else cons.TK_ALLOWED_WEEKDAYS,
         )
         # set up param
@@ -1266,7 +1267,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else cons.TK_LIMITS_PER_WEEKDAYS,
         )
         # set up param
@@ -1277,7 +1278,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_LIMIT_PER_WEEK),
         )
         # set up param
@@ -1288,7 +1289,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_LIMIT_PER_MONTH),
         )
         # set up param
@@ -1299,7 +1300,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_TRACK_INACTIVE),
         )
         # set up param
@@ -1307,7 +1308,7 @@ class timekprUserConfig(object):
         self._timekprUserConfigParser.set(section, "# this defines whether to show icon and notifications for user")
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_HIDE_TRAY_ICON),
         )
         # set up param
@@ -1322,7 +1323,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else cons.TK_CTRL_RES_T,
         )
         # set up param
@@ -1334,19 +1335,19 @@ class timekprUserConfig(object):
         self._timekprUserConfigParser.set(section, "#   this is effective only when lockout type is suspendwake")
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else "0;23",
         )
 
         # PlayTime
-        section = "%s.%s" % (self._userName, "PLAYTIME")
+        section = "{}.{}".format(self._userName, "PLAYTIME")
         self._timekprUserConfigParser.add_section(section)
         # set up param
         param = "PLAYTIME_ENABLED"
         self._timekprUserConfigParser.set(section, "# whether PlayTime is enabled for this user")
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_PLAYTIME_ENABLED),
         )
         # set up param
@@ -1358,7 +1359,7 @@ class timekprUserConfig(object):
         self._timekprUserConfigParser.set(section, "#   in this case explicit PlayTime limits are ignored")
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(cons.TK_PLAYTIME_ENABLED),
         )
         # set up param
@@ -1369,7 +1370,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserConfig[param]) if pReuseValues else str(not cons.TK_PLAYTIME_ENABLED),
         )
         # set up param
@@ -1377,7 +1378,7 @@ class timekprUserConfig(object):
         self._timekprUserConfigParser.set(section, "# specify on which days PlayTime is enabled")
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else cons.TK_PLAYTIME_ALLOWED_WEEKDAYS,
         )
         # set up param
@@ -1388,7 +1389,7 @@ class timekprUserConfig(object):
         )
         self._timekprUserConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserConfig[param] if pReuseValues else cons.TK_PLAYTIME_LIMITS_PER_WEEKDAYS,
         )
         # set up param
@@ -1411,13 +1412,13 @@ class timekprUserConfig(object):
             len(self._timekprUserConfig["PLAYTIME_ACTIVITIES"]) if pReuseValues else 0,
         ):
             # write all to file
-            param = "PLAYTIME_ACTIVITY_%s" % (str(rPTAppIdx + 1).rjust(3, "0"))
+            param = "PLAYTIME_ACTIVITY_{}".format(str(rPTAppIdx + 1).rjust(3, "0"))
             act = self._timekprUserConfig["PLAYTIME_ACTIVITIES"][rPTAppIdx][0]
             desc = self._timekprUserConfig["PLAYTIME_ACTIVITIES"][rPTAppIdx][1]
             self._timekprUserConfigParser.set(
                 section,
-                "%s" % (param),
-                "%s[%s]" % (act, desc) if desc is not None else "%s" % (act),
+                "{}".format(param),
+                "{}[{}]".format(act, desc) if desc is not None else "{}".format(act),
             )
 
         # save the file
@@ -1433,7 +1434,7 @@ class timekprUserConfig(object):
         """Write new sections of the file"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "start saving new user (%s) configuration" % (self._userName),
+            "start saving new user ({}) configuration".format(self._userName),
         )
 
         # init dict
@@ -1444,7 +1445,7 @@ class timekprUserConfig(object):
         values[param] = self._timekprUserConfig[param]
         # allowed hours for every week day
         for rDay in range(1, 7 + 1):
-            param = "ALLOWED_HOURS_%s" % (str(rDay))
+            param = "ALLOWED_HOURS_{}".format(str(rDay))
             values[param] = self._timekprUserConfig[param]
         # limits per weekdays
         param = "LIMITS_PER_WEEKDAYS"
@@ -1490,11 +1491,11 @@ class timekprUserConfig(object):
         # save all activity values
         for rPTAppIdx in range(0, len(self._timekprUserConfig[param])):
             # write all to file
-            subparam = "PLAYTIME_ACTIVITY_%s" % (str(rPTAppIdx + 1).rjust(3, "0"))
+            subparam = "PLAYTIME_ACTIVITY_{}".format(str(rPTAppIdx + 1).rjust(3, "0"))
             act = self._timekprUserConfig["PLAYTIME_ACTIVITIES"][rPTAppIdx][0]
             desc = self._timekprUserConfig["PLAYTIME_ACTIVITIES"][rPTAppIdx][1]
             values[param].append(
-                "%s = %s[%s]" % (subparam, act, desc) if desc is not None else "%s = %s" % (subparam, act)
+                "{} = {}[{}]".format(subparam, act, desc) if desc is not None else "{} = {}".format(subparam, act)
             )
 
         # edit client config file (using alternate method because configparser looses comments in the process)
@@ -1505,100 +1506,100 @@ class timekprUserConfig(object):
     def logUserConfiguration(self):
         """Log user timekpr config file"""
         # log
-        log.log(cons.TK_LOG_LEVEL_INFO, 'user "%s" configuration:' % (self._userName))
+        log.log(cons.TK_LOG_LEVEL_INFO, 'user "{}" configuration:'.format(self._userName))
 
         try:
             # log
             param = "ALLOWED_HOURS"
             for i in range(1, 7 + 1):
-                paramN = "%s_%i" % (param, i)
+                paramN = f"{param}_{i}"
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "  %s=%s" % (paramN, str(self._timekprUserConfig[paramN])),
+                    "  {}={}".format(paramN, str(self._timekprUserConfig[paramN])),
                 )
             # log
             param = "ALLOWED_WEEKDAYS"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "LIMITS_PER_WEEKDAYS"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "LIMIT_PER_WEEK"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "LIMIT_PER_MONTH"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "TRACK_INACTIVE"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "HIDE_TRAY_ICON"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "LOCKOUT_TYPE"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "WAKEUP_HOUR_INTERVAL"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
 
             # log
             param = "PLAYTIME_ENABLED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "PLAYTIME_LIMIT_OVERRIDE_ENABLED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "PLAYTIME_ALLOWED_WEEKDAYS"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log
             param = "PLAYTIME_LIMITS_PER_WEEKDAYS"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserConfig[param])),
+                "  {}={}".format(param, str(self._timekprUserConfig[param])),
             )
             # log activities
             log.log(cons.TK_LOG_LEVEL_INFO, "  PT activities:")
             for rV in self._timekprUserConfig["PLAYTIME_ACTIVITIES"]:
-                log.log(cons.TK_LOG_LEVEL_INFO, "    %s=%s" % (rV[0], rV[1]))
+                log.log(cons.TK_LOG_LEVEL_INFO, "    {}={}".format(rV[0], rV[1]))
         # fail
         except Exception:
             # log
@@ -1610,7 +1611,7 @@ class timekprUserConfig(object):
         allowedHours = {}
 
         # get allowed hours for all of the week days
-        param = "ALLOWED_HOURS_%s" % (pDay)
+        param = "ALLOWED_HOURS_{}".format(pDay)
         # minutes can be specified in brackets after hour
         if self._timekprUserConfig[param] != "":
             for rHour in self._timekprUserConfig[param].split(";"):
@@ -1738,21 +1739,15 @@ class timekprUserConfig(object):
                     unaccounted = "!" if rHours[hour][cons.TK_CTRL_UACC] else ""
                     # do we have proper minuten
                     minutes = (
-                        (
-                            "[%i-%i]"
-                            % (
-                                rHours[hour][cons.TK_CTRL_SMIN],
-                                rHours[hour][cons.TK_CTRL_EMIN],
-                            )
-                        )
+                        f"[{rHours[hour][cons.TK_CTRL_SMIN]}-{rHours[hour][cons.TK_CTRL_EMIN]}]"
                         if (rHours[hour][cons.TK_CTRL_SMIN] > 0 or rHours[hour][cons.TK_CTRL_EMIN] < 60)
                         else ""
                     )
                     # build up this hour
-                    hours.append("%s%s%s" % (unaccounted, hour, minutes))
+                    hours.append("{}{}{}".format(unaccounted, hour, minutes))
 
             # add this hour to allowable list
-            self._timekprUserConfig["ALLOWED_HOURS_%s" % (str(rDay))] = ";".join(hours)
+            self._timekprUserConfig["ALLOWED_HOURS_{}".format(str(rDay))] = ";".join(hours)
 
     def setUserAllowedWeekdays(self, pAllowedWeekdays):
         """Set allowed week days"""
@@ -1837,10 +1832,10 @@ class timekprUserControl(object):
     def __init__(self, pDirectory, pUserName):
         """Initialize config"""
 
-        log.log(cons.TK_LOG_LEVEL_INFO, "init user (%s) control" % (pUserName))
+        log.log(cons.TK_LOG_LEVEL_INFO, "init user ({}) control".format(pUserName))
 
         # initialize class variables
-        self._configFile = os.path.join(pDirectory, "%s.time" % (pUserName))
+        self._configFile = os.path.join(pDirectory, "{}.time".format(pUserName))
         self._userName = pUserName
         self._timekprUserControl = {}
 
@@ -1858,7 +1853,7 @@ class timekprUserControl(object):
         """Read user control config file"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "start loading user control (%s)" % (self._userName),
+            "start loading user control ({})".format(self._userName),
         )
 
         # directory section
@@ -1875,7 +1870,9 @@ class timekprUserControl(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "ERROR: could not parse the user control file (%s) properly, will recreate" % (self._configFile),
+                    "ERROR: could not parse the user control file ({}) properly, will recreate".format(
+                        self._configFile
+                    ),
                 )
                 # init config
                 self.initUserControl()
@@ -1934,7 +1931,7 @@ class timekprUserControl(object):
             )
 
             # user PlayTime config section
-            section = "%s.%s" % (self._userName, "PLAYTIME")
+            section = "{}.{}".format(self._userName, "PLAYTIME")
             # read
             param = "PLAYTIME_SPENT_BALANCE"
             resultValue, self._timekprUserControl[param] = _readAndNormalizeValue(
@@ -1961,8 +1958,9 @@ class timekprUserControl(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "WARNING: some values in user control file (%s) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead"
-                    % (self._configFile),
+                    "WARNING: some values in user control file ({}) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead".format(
+                        self._configFile
+                    ),
                 )
                 # save what we could
                 self.initUserControl(True)
@@ -1977,7 +1975,7 @@ class timekprUserControl(object):
 
     def initUserControl(self, pReuseValues=False):
         """Write new sections of the file"""
-        log.log(cons.TK_LOG_LEVEL_INFO, "start init user (%s) control" % (self._userName))
+        log.log(cons.TK_LOG_LEVEL_INFO, "start init user ({}) control".format(self._userName))
 
         # clear parser
         self._timekprUserControlParser.clear()
@@ -1991,7 +1989,7 @@ class timekprUserControl(object):
         self._timekprUserControlParser.set(section, "# total time balance spent for this day")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
         # set up param
@@ -1999,7 +1997,7 @@ class timekprUserControl(object):
         self._timekprUserControlParser.set(section, "# total time spent for this day")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
         # set up param
@@ -2007,7 +2005,7 @@ class timekprUserControl(object):
         self._timekprUserControlParser.set(section, "# total spent for this week")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
         # set up param
@@ -2015,7 +2013,7 @@ class timekprUserControl(object):
         self._timekprUserControlParser.set(section, "# total spent for this month")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
         # set up param
@@ -2023,27 +2021,27 @@ class timekprUserControl(object):
         self._timekprUserControlParser.set(section, "# last update time of the file")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprUserControl[param].strftime(cons.TK_DATETIME_FORMAT)
             if pReuseValues
             else datetime.now().replace(microsecond=0).strftime(cons.TK_DATETIME_FORMAT),
         )
 
         # user PlayTime config section
-        section = "%s.%s" % (self._userName, "PLAYTIME")
+        section = "{}.{}".format(self._userName, "PLAYTIME")
         self._timekprUserControlParser.add_section(section)
         param = "PLAYTIME_SPENT_BALANCE"
         self._timekprUserControlParser.set(section, "# total PlayTime balance spent for this day")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
         param = "PLAYTIME_SPENT_DAY"
         self._timekprUserControlParser.set(section, "# total PlayTime spent for this day")
         self._timekprUserControlParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprUserControl[param]) if pReuseValues else "0",
         )
 
@@ -2058,7 +2056,7 @@ class timekprUserControl(object):
 
     def saveControl(self):
         """Save configuration"""
-        log.log(cons.TK_LOG_LEVEL_INFO, "start save user (%s) control" % (self._userName))
+        log.log(cons.TK_LOG_LEVEL_INFO, "start save user ({}) control".format(self._userName))
 
         # init dict
         values = {}
@@ -2093,51 +2091,51 @@ class timekprUserControl(object):
     def logUserControl(self):
         """Log user control config file"""
         # log
-        log.log(cons.TK_LOG_LEVEL_INFO, 'user "%s" control:' % (self._userName))
+        log.log(cons.TK_LOG_LEVEL_INFO, 'user "{}" control:'.format(self._userName))
 
         try:
             # log
             param = "TIME_SPENT_BALANCE"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
             # log
             param = "TIME_SPENT_DAY"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
             # log
             param = "TIME_SPENT_WEEK"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
             # log
             param = "TIME_SPENT_MONTH"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
             # log
             param = "LAST_CHECKED"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
 
             # log
             param = "PLAYTIME_SPENT_BALANCE"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
             # log
             param = "PLAYTIME_SPENT_DAY"
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "  %s=%s" % (param, str(self._timekprUserControl[param])),
+                "  {}={}".format(param, str(self._timekprUserControl[param])),
             )
         # fail
         except Exception:
@@ -2300,8 +2298,9 @@ class timekprClientConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "ERROR: could not parse the configuration file (%s) properly, will use default values"
-                % (self._configFile),
+                "ERROR: could not parse the configuration file ({}) properly, will use default values".format(
+                    self._configFile
+                ),
             )
             # write correct config file
             self.initClientConfig()
@@ -2421,8 +2420,9 @@ class timekprClientConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "WARNING: some values in client confguration file (%s) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead"
-                % (self._configFile),
+                "WARNING: some values in client confguration file ({}) could not be read or new configuration option was introduced, valid values and defaults are used / saved instead".format(
+                    self._configFile
+                ),
             )
             # save what we could
             self.initClientConfig(True)
@@ -2485,8 +2485,9 @@ class timekprClientConfig(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "ERROR: could not parse the configuration file (%s) properly, will use default values"
-                % (self._configMainFile),
+                "ERROR: could not parse the configuration file ({}) properly, will use default values".format(
+                    self._configMainFile
+                ),
             )
 
         # finalize directory
@@ -2529,7 +2530,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# user logging level (1 - normal, 2 - debug, 3 - extra debug)")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else str(cons.TK_LOG_LEVEL_INFO),
         )
         # set up param
@@ -2537,7 +2538,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# whether to show limit change notification")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else "True",
         )
         # set up param
@@ -2545,7 +2546,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# whether to show all notifications or important ones only")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else "True",
         )
         # set up param
@@ -2553,7 +2554,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# whether to show seconds in label (if DE supports it)")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else "True",
         )
         # set up param
@@ -2561,7 +2562,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# whether to use speech notifications")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else str(cons.TK_TRACK_INACTIVE),
         )
         # set up param
@@ -2571,7 +2572,7 @@ class timekprClientConfig(object):
         )
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else str(cons.TK_CL_NOTIF_TMO),
         )
         # set up param
@@ -2582,7 +2583,7 @@ class timekprClientConfig(object):
         )
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else str(cons.TK_CL_NOTIF_CRIT_TMO),
         )
         # set up param
@@ -2590,7 +2591,7 @@ class timekprClientConfig(object):
         self._timekprClientConfigParser.set(section, "# use notification sounds for notifications")
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             str(self._timekprClientConfig[param]) if pReuseValues else str(cons.TK_TRACK_INACTIVE),
         )
         # set up param
@@ -2601,7 +2602,7 @@ class timekprClientConfig(object):
         )
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprClientConfig[param] if pReuseValues else cons.TK_NOTIFICATION_LEVELS,
         )
         # set up param
@@ -2612,7 +2613,7 @@ class timekprClientConfig(object):
         )
         self._timekprClientConfigParser.set(
             section,
-            "%s" % (param),
+            "{}".format(param),
             self._timekprClientConfig[param] if pReuseValues else cons.TK_PT_NOTIFICATION_LEVELS,
         )
 
@@ -2678,8 +2679,7 @@ class timekprClientConfig(object):
         if self._clientConfigModTime != clientLastModified:
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "client config changed, prev/now: %s / %s"
-                % (
+                "client config changed, prev/now: {} / {}".format(
                     self._clientConfigModTime.strftime(cons.TK_LOG_DATETIME_FORMAT),
                     clientLastModified.strftime(cons.TK_LOG_DATETIME_FORMAT),
                 ),
@@ -2720,10 +2720,10 @@ class timekprClientConfig(object):
         # loop through settings
         for rPrio in pNotificationLevels:
             # levels should be sorted from higher limit to lower
-            result = "%s%s%s" % (
+            result = "{}{}{}".format(
                 result,
                 ("" if result == "" else ";"),
-                "%s[%s]" % (str(rPrio[0]), str(rPrio[1])),
+                "{}[{}]".format(str(rPrio[0]), str(rPrio[1])),
             )
         # result
         return result

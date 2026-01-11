@@ -74,7 +74,7 @@ class timekprAdminClient(object):
             # nor X nor wayland are available
             else:
                 # print to console
-                log.consoleOut("%s\n" % (msg.getTranslation("TK_MSG_CONSOLE_GUI_NOT_AVAILABLE")))
+                log.consoleOut("{}\n".format(msg.getTranslation("TK_MSG_CONSOLE_GUI_NOT_AVAILABLE")))
                 # forced CLI"
                 timekprForceCLI = True
         else:
@@ -341,8 +341,7 @@ class timekprAdminClient(object):
 
             # log notice
             log.consoleOut(
-                "%s\n*) %s\n*) %s\n*) %s\n"
-                % (
+                "{}\n*) {}\n*) {}\n*) {}\n".format(
                     msg.getTranslation("TK_MSG_CONSOLE_USAGE_NOTICE_HEAD"),
                     msg.getTranslation("TK_MSG_CONSOLE_USAGE_NOTICE_TIME"),
                     msg.getTranslation("TK_MSG_CONSOLE_USAGE_NOTICE_HOURS"),
@@ -350,7 +349,7 @@ class timekprAdminClient(object):
                 )
             )
             # log usage notes text
-            log.consoleOut("%s\n" % (msg.getTranslation("TK_MSG_CONSOLE_USAGE_NOTES")))
+            log.consoleOut("{}\n".format(msg.getTranslation("TK_MSG_CONSOLE_USAGE_NOTES")))
             # initial order
             cmds = ["--help", "--userlist", "--userinfo"]
             # print initial commands as first
@@ -387,7 +386,7 @@ class timekprAdminClient(object):
                 "PLAYTIME_LIMITS_PER_WEEKDAYS",
             ):
                 # print join
-                log.consoleOut("%s: %s" % (rUserKey, ";".join(list(map(str, rUserConfig)))))
+                log.consoleOut("{}: {}".format(rUserKey, ";".join(list(map(str, rUserConfig)))))
             # join the lists
             elif "ALLOWED_HOURS_" in rUserKey:
                 # hrs
@@ -400,19 +399,18 @@ class timekprAdminClient(object):
                         uacc = "!" if rUserConfig[str(rUserHour)][cons.TK_CTRL_UACC] else ""
                         # get config per hr
                         hr = (
-                            "%s" % (rUserHour)
+                            "{}".format(rUserHour)
                             if rUserConfig[str(rUserHour)][cons.TK_CTRL_SMIN] <= 0
                             and rUserConfig[str(rUserHour)][cons.TK_CTRL_EMIN] >= 60
-                            else "%s[%s-%s]"
-                            % (
+                            else "{}[{}-{}]".format(
                                 rUserHour,
                                 rUserConfig[str(rUserHour)][cons.TK_CTRL_SMIN],
                                 rUserConfig[str(rUserHour)][cons.TK_CTRL_EMIN],
                             )
                         )
                         # empty
-                        hrs = "%s%s" % (uacc, hr) if hrs == "" else "%s;%s%s" % (hrs, uacc, hr)
-                log.consoleOut("%s: %s" % (rUserKey, hrs))
+                        hrs = "{}{}".format(uacc, hr) if hrs == "" else "{};{}{}".format(hrs, uacc, hr)
+                log.consoleOut("{}: {}".format(rUserKey, hrs))
             elif rUserKey in (
                 "TRACK_INACTIVE",
                 "HIDE_TRAY_ICON",
@@ -420,19 +418,19 @@ class timekprAdminClient(object):
                 "PLAYTIME_LIMIT_OVERRIDE_ENABLED",
                 "PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED",
             ):
-                log.consoleOut("%s: %s" % (rUserKey, bool(rUserConfig)))
+                log.consoleOut("{}: {}".format(rUserKey, bool(rUserConfig)))
             elif rUserKey in ("PLAYTIME_ACTIVITIES"):
                 # result
                 result = ""
                 # loop thorhough activities
                 for rActArr in rUserConfig:
                     # activity
-                    act = "%s[%s]" % (rActArr[0], rActArr[1]) if rActArr[1] != "" else "%s" % (rActArr[0])
+                    act = "{}[{}]".format(rActArr[0], rActArr[1]) if rActArr[1] != "" else "{}".format(rActArr[0])
                     # gather activities
-                    result = "%s" % (act) if result == "" else "%s;%s" % (result, act)
-                log.consoleOut("%s: %s" % (rUserKey, result))
+                    result = "{}".format(act) if result == "" else "{};{}".format(result, act)
+                log.consoleOut("{}: {}".format(rUserKey, result))
             else:
-                log.consoleOut("%s: %s" % (rUserKey, str(rUserConfig)))
+                log.consoleOut("{}: {}".format(rUserKey, str(rUserConfig)))
 
     def processSetAllowedDays(self, pUserName, pDayList):
         """Process allowed days"""
@@ -643,8 +641,7 @@ class timekprAdminClient(object):
             # fail
             result = -1
             message = msg.getTranslation("TK_MSG_PARSE_ERROR") % (
-                "please specify one of these: %s, %s, %s, %s, %s, %s"
-                % (
+                "please specify one of these: {}, {}, {}, {}, {}, {}".format(
                     cons.TK_CTRL_RES_L,
                     cons.TK_CTRL_RES_S,
                     cons.TK_CTRL_RES_W,

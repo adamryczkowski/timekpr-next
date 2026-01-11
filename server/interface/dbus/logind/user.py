@@ -50,7 +50,7 @@ class timekprUserManager(object):
         """Determine user sessions and cache session objects for further reference."""
         log.log(
             cons.TK_LOG_LEVEL_EXTRA_DEBUG,
-            '---=== start cacheUserSessionList for "%s" ===---' % (self._userName),
+            '---=== start cacheUserSessionList for "{}" ===---'.format(self._userName),
         )
         # dbus performance measurement
         misc.measureDBUSTimeElapsed(pStart=True)
@@ -67,7 +67,7 @@ class timekprUserManager(object):
                 "got %i sessions:%s, start loop"
                 % (
                     len(userSessions),
-                    "".join([(" (%s, %s)" % (str(rS[0]), str(rS[1]))) for rS in userSessions]),
+                    "".join([(" ({}, {})".format(str(rS[0]), str(rS[1]))) for rS in userSessions]),
                 ),
             )
 
@@ -86,7 +86,7 @@ class timekprUserManager(object):
             if sessionId not in self._timekprUserSessions:
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "adding session: %s, %s" % (sessionId, sessionPath),
+                    "adding session: {}, {}".format(sessionId, sessionPath),
                 )
                 # dbus performance measurement
                 misc.measureDBUSTimeElapsed(pStart=True)
@@ -125,7 +125,7 @@ class timekprUserManager(object):
                     sessionPropertiesInterface.Get(cons.TK_DBUS_SESSION_OBJECT, "Seat")[0]
                 )
             else:
-                log.log(cons.TK_LOG_LEVEL_DEBUG, "session already cached: %s" % (sessionId))
+                log.log(cons.TK_LOG_LEVEL_DEBUG, "session already cached: {}".format(sessionId))
 
         # list of sessions to delete
         removableSesssions = [
@@ -134,23 +134,23 @@ class timekprUserManager(object):
 
         # get rid of sessions not on the list
         for userSession in removableSesssions:
-            log.log(cons.TK_LOG_LEVEL_DEBUG, "removing session: %s" % (userSession))
+            log.log(cons.TK_LOG_LEVEL_DEBUG, "removing session: {}".format(userSession))
             self._timekprUserSessions.pop(userSession)
 
         log.log(
             cons.TK_LOG_LEVEL_EXTRA_DEBUG,
-            '---=== finish cacheUserSessionList for "%s" ===---' % (self._userName),
+            '---=== finish cacheUserSessionList for "{}" ===---'.format(self._userName),
         )
 
     def isUserActive(self, pTimekprConfig, pTimekprUserConfig, pIsScreenLocked):
         """Check if user is active."""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            '---=== start isUserActive for "%s" ===---' % (self._userName),
+            '---=== start isUserActive for "{}" ===---'.format(self._userName),
         )
         log.log(
             cons.TK_LOG_LEVEL_EXTRA_DEBUG,
-            "supported session types: %s" % (str(pTimekprConfig.getTimekprSessionsCtrl())),
+            "supported session types: {}".format(str(pTimekprConfig.getTimekprSessionsCtrl())),
         )
 
         # get all user sessions
@@ -159,7 +159,7 @@ class timekprUserManager(object):
 
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "user stats, ul1st: %s, ul1idlhnt: %s, uscrlck: %s" % (userState, userIdleState, str(pIsScreenLocked)),
+            "user stats, ul1st: {}, ul1idlhnt: {}, uscrlck: {}".format(userState, userIdleState, str(pIsScreenLocked)),
         )
 
         # cache sessions
@@ -187,8 +187,9 @@ class timekprUserManager(object):
             # user is not active
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                'session inactive (verified by user "%s" screensaver status), sessions won\'t be checked'
-                % (self._userName),
+                'session inactive (verified by user "{}" screensaver status), sessions won\'t be checked'.format(
+                    self._userName
+                ),
             )
         else:
             # go through all user sessions
@@ -250,8 +251,7 @@ class timekprUserManager(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    "session stats, styp: %s, sVTNr: %s, sl1St: %s, sl1idlst: %s, sl1lckst: %s"
-                    % (
+                    "session stats, styp: {}, sVTNr: {}, sl1St: {}, sl1idlst: {}, sl1lckst: {}".format(
                         sessionType,
                         sessionVTNr,
                         sessionState,
@@ -267,21 +267,23 @@ class timekprUserManager(object):
                         # session is on the list of session types we specifically do not track
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            'session %s is active, but session type "%s" is excluded from tracking (thus effectively inactive)'
-                            % (rSessionId, sessionType),
+                            'session {} is active, but session type "{}" is excluded from tracking (thus effectively inactive)'.format(
+                                rSessionId, sessionType
+                            ),
                         )
                     # validate against session types we manage
                     elif sessionType not in pTimekprConfig.getTimekprSessionsCtrl():
                         # session is not on the list of session types we track
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            'session %s is active, but session type "%s" is not on tracked type list (thus effectively inactive)'
-                            % (rSessionId, sessionType),
+                            'session {} is active, but session type "{}" is not on tracked type list (thus effectively inactive)'.format(
+                                rSessionId, sessionType
+                            ),
                         )
                     else:
                         # session is on the list of session types we track and session is active
                         userActive = True
-                        log.log(cons.TK_LOG_LEVEL_DEBUG, "session %s active" % (rSessionId))
+                        log.log(cons.TK_LOG_LEVEL_DEBUG, "session {} active".format(rSessionId))
                 elif sessionType in pTimekprConfig.getTimekprSessionsCtrl():
                     # session can be: offline, closing, online, lingering, active
                     # do not count lingering, offline and closing sessions as active either way
@@ -289,7 +291,7 @@ class timekprUserManager(object):
                         # user is not active
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            "session %s is inactive (not exactly logged in too)" % (rSessionId),
+                            "session {} is inactive (not exactly logged in too)".format(rSessionId),
                         )
                     # if we track inactive
                     elif pTimekprUserConfig.getUserTrackInactive():
@@ -298,19 +300,19 @@ class timekprUserManager(object):
                         # session is not on the list of session types we track
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            "session %s is considered active (track inactive sessions enabled)" % (rSessionId),
+                            "session {} is considered active (track inactive sessions enabled)".format(rSessionId),
                         )
                     else:
                         # session is not active
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            "session %s is considered inactive" % (rSessionId),
+                            "session {} is considered inactive".format(rSessionId),
                         )
                 else:
                     # session is not on the list of session types we track
                     log.log(
                         cons.TK_LOG_LEVEL_DEBUG,
-                        "session %s is inactive and not tracked" % (rSessionId),
+                        "session {} is inactive and not tracked".format(rSessionId),
                     )
 
         # screen lock state
@@ -318,7 +320,7 @@ class timekprUserManager(object):
 
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "---=== finish isUserActive: %s ===---" % (str(userActive)),
+            "---=== finish isUserActive: {} ===---".format(str(userActive)),
         )
 
         # return whether user is active

@@ -227,7 +227,7 @@ class timekprUserConfigurationProcessor(object):
                         if rDay != "":
                             # fill up hours
                             allowedHours = self._timekprUserConfig.getUserAllowedHours(rDay)
-                            userConfigurationStore["%s_%s" % (param, rDay)] = (
+                            userConfigurationStore["{}_{}".format(param, rDay)] = (
                                 allowedHours if len(allowedHours) > 0 else dbus.Dictionary(signature="sv")
                             )
                     # allowed week days

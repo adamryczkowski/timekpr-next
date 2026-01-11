@@ -226,7 +226,7 @@ class timekprClient(object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                'ERROR (DBUS): "%s" in "%s.%s"' % (str(dbusEx), __name__, self.connectTimekprSignalsDBUS.__name__),
+                'ERROR (DBUS): "{}" in "{}.{}"'.format(str(dbusEx), __name__, self.connectTimekprSignalsDBUS.__name__),
             )
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
@@ -250,7 +250,7 @@ class timekprClient(object):
         """Receive the signal and process the data"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive verification request: %s, %s" % (pWhat, "key"),
+            "receive verification request: {}, {}".format(pWhat, "key"),
         )
         # resend stuff to server
         self._timekprClientIndicator.verifySessionAttributes(pWhat, pKey)
@@ -282,8 +282,7 @@ class timekprClient(object):
         isTimeNotLimited = pTimeInformation[cons.TK_CTRL_TNL] if cons.TK_CTRL_TNL in pTimeInformation else 0
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive timeleft, prio: %s, tl: %i, ptl: %s, nolim: %i"
-            % (pPriority, timeLeft, str(playTimeLeft), isTimeNotLimited),
+            f"receive timeleft, prio: {pPriority}, tl: {timeLeft}, ptl: {playTimeLeft!s}, nolim: {isTimeNotLimited}",
         )
         # process show / hide icon
         self.processShowClientIcon(pTimeInformation)
@@ -301,7 +300,7 @@ class timekprClient(object):
 
     def receiveTimeLimits(self, pPriority, pTimeLimits):
         """Receive the signal and process the data to user"""
-        log.log(cons.TK_LOG_LEVEL_DEBUG, "receive timelimits: %s" % (pPriority))
+        log.log(cons.TK_LOG_LEVEL_DEBUG, "receive timelimits: {}".format(pPriority))
         # renew limits in GUI
         self._timekprClientIndicator.renewLimitConfiguration(pTimeLimits)
 
@@ -311,7 +310,7 @@ class timekprClient(object):
         """Receive time left and update GUI"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive tl notif: %s, %i" % (pPriority, pTimeLeftTotal),
+            f"receive tl notif: {pPriority}, {pTimeLeftTotal}",
         )
         # if notifications are turned on
         if (
@@ -330,7 +329,7 @@ class timekprClient(object):
         """Receive critical time left and show that to user"""
         log.log(
             cons.TK_LOG_LEVEL_DEBUG,
-            "receive crit notif: %s, %i" % (pFinalNotificationType, pSecondsLeft),
+            f"receive crit notif: {pFinalNotificationType}, {pSecondsLeft}",
         )
         # process time left (this shows in any case)
         self._timekprClientIndicator.notifyUser(

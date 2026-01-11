@@ -86,8 +86,9 @@ class timekprPlayTimeConfig(object):
                         # log
                         log.log(
                             cons.TK_LOG_LEVEL_DEBUG,
-                            "PT match, uid: %s, exe: %s, cmdl: %s"
-                            % (pUid, exe, "n/a" if cmdLine is None else cmdLine[:128]),
+                            "PT match, uid: {}, exe: {}, cmdl: {}".format(
+                                pUid, exe, "n/a" if cmdLine is None else cmdLine[:128]
+                            ),
                         )
                         # first filter is enough
                         break
@@ -304,8 +305,7 @@ class timekprPlayTimeConfig(object):
                     # log
                     log.log(
                         cons.TK_LOG_LEVEL_DEBUG,
-                        'WARNING: uid/executable changes, uid: %s -> %s, executable: "%s" -> "%s"'
-                        % (
+                        'WARNING: uid/executable changes, uid: {} -> {}, executable: "{}" -> "{}"'.format(
                             self._cachedPids[self._PIDS][procId][self._UID],
                             userId,
                             self._cachedPids[self._PIDS][procId][self._EXE],
@@ -424,14 +424,14 @@ class timekprPlayTimeConfig(object):
                 # logging
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "sending terminate signal to process %s" % (pPid),
+                    "sending terminate signal to process {}".format(pPid),
                 )
                 # terminate
                 psutil.Process(pid=int(pPid)).terminate()
             # now just kill
             else:
                 # logging
-                log.log(cons.TK_LOG_LEVEL_INFO, "sending kill signal to process %s" % (pPid))
+                log.log(cons.TK_LOG_LEVEL_INFO, "sending kill signal to process {}".format(pPid))
                 # kill
                 psutil.Process(pid=int(pPid)).kill()
         except:
@@ -502,7 +502,7 @@ class timekprPlayTimeConfig(object):
                 # firstly check if regexp is valid, in case someone will not enter it correclty (probably by mistake)
                 try:
                     # if this succeeds then match is valid
-                    re.compile("^%s$" % (rFlt))
+                    re.compile("^{}$".format(rFlt))
                     # filter as is
                     flt = rFlt
                 except re.error:
@@ -511,9 +511,9 @@ class timekprPlayTimeConfig(object):
                 # remove brackets "[]" because we use them as description
                 flt = flt.replace("[", "").replace("]", "")
                 # add precompiled filters
-                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("^%s$" % (flt)))
-                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("[/\\\\]%s$" % (flt)))
-                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("[/\\\\]%s " % (flt)))
+                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("^{}$".format(flt)))
+                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("[/\\\\]{}$".format(flt)))
+                self._cachedPids[self._USRS][pUid][self._FLTS][rFlt].append(re.compile("[/\\\\]{} ".format(flt)))
                 # add matched pids to to matched pid list
                 self._cachedPids[self._USRS][pUid][self._MPIDS].update(
                     self._getMatchedProcessesByFilter(

@@ -160,11 +160,13 @@ class timekprDaemon(dbus.service.Object):
 
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "--- end working on users (ela: %s) ---" % (str(perf)),
+                "--- end working on users (ela: {}) ---".format(str(perf)),
             )
             log.log(
                 cons.TK_LOG_LEVEL_DEBUG,
-                "--- perf: avg ela: %s, loadavg: %s, %s, %s ---" % (str(execLen / execCnt), lavg[0], lavg[1], lavg[2]),
+                "--- perf: avg ela: {}, loadavg: {}, {}, {} ---".format(
+                    str(execLen / execCnt), lavg[0], lavg[1], lavg[2]
+                ),
             )
             # take a polling pause (try to do that exactly every 3 secs)
             time.sleep(
@@ -227,7 +229,7 @@ class timekprDaemon(dbus.service.Object):
                 # sys user
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'NOTE: system or mismatched user "%s" explicitly excluded' % (rUserName),
+                    'NOTE: system or mismatched user "{}" explicitly excluded'.format(rUserName),
                 )
                 # try to get login manager VT (if not already found)
                 self._timekprLoginManager.determineLoginManagerVT(rUserName, userDict[cons.TK_CTRL_UPATH])
@@ -238,13 +240,13 @@ class timekprDaemon(dbus.service.Object):
             ):
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'NOTE: user "%s" explicitly excluded' % (rUserName),
+                    'NOTE: user "{}" explicitly excluded'.format(rUserName),
                 )
             # if not in, we add it
             elif rUserName not in self._timekprUserList:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'NOTE: we have a new user "%s"' % (rUserName),
+                    'NOTE: we have a new user "{}"'.format(rUserName),
                 )
                 # add user
                 self._timekprUserList[rUserName] = timekprUser(
@@ -266,7 +268,7 @@ class timekprDaemon(dbus.service.Object):
 
         # get rid of users which left
         for rUserName in removableUsers:
-            log.log(cons.TK_LOG_LEVEL_INFO, 'NOTE: user "%s" has gone' % (rUserName))
+            log.log(cons.TK_LOG_LEVEL_INFO, 'NOTE: user "{}" has gone'.format(rUserName))
             # save everything for the user
             self._timekprUserList[rUserName].saveSpent()
             self._timekprUserList[rUserName].deInitUser()
@@ -347,7 +349,7 @@ class timekprDaemon(dbus.service.Object):
                 ):
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'SAVING user "%s" from ending his sessions / shutdown' % (rUserName),
+                        'SAVING user "{}" from ending his sessions / shutdown'.format(rUserName),
                     )
                     # remove from death list
                     self._timekprUserRestrictionList.pop(rUserName)
@@ -361,7 +363,7 @@ class timekprDaemon(dbus.service.Object):
                 ):
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'RELEASING terminate / kill / shutdown from user "%s"' % (rUserName),
+                        'RELEASING terminate / kill / shutdown from user "{}"'.format(rUserName),
                     )
                     # remove from restriction list
                     self._timekprUserRestrictionList.pop(rUserName)
@@ -375,7 +377,7 @@ class timekprDaemon(dbus.service.Object):
                 ):
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'RELEASING lock / suspend from user "%s"' % (rUserName),
+                        'RELEASING lock / suspend from user "{}"'.format(rUserName),
                     )
                     # remove from restriction list
                     self._timekprUserRestrictionList.pop(rUserName)
@@ -415,7 +417,7 @@ class timekprDaemon(dbus.service.Object):
             ):
                 log.log(
                     cons.TK_LOG_LEVEL_DEBUG,
-                    'INFO: user "%s" has got restrictions...' % (rUserName),
+                    'INFO: user "{}" has got restrictions...'.format(rUserName),
                 )
                 # add user to restrictions list
                 self._timekprUserRestrictionList[rUserName] = {
@@ -454,7 +456,7 @@ class timekprDaemon(dbus.service.Object):
             except Exception:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    "ERROR sending notification while terminating users:\n%s" % (traceback.format_exc()),
+                    "ERROR sending notification while terminating users:\n{}".format(traceback.format_exc()),
                 )
 
         # loop through users to be killed
@@ -480,8 +482,7 @@ class timekprDaemon(dbus.service.Object):
                 if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEL] <= 0:
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        "%s approaching in %s secs"
-                        % (
+                        "{} approaching in {} secs".format(
                             "TERMINATE"
                             if self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_T
                             else (
@@ -530,7 +531,7 @@ class timekprDaemon(dbus.service.Object):
                         except Exception:
                             log.log(
                                 cons.TK_LOG_LEVEL_INFO,
-                                "ERROR killing sessions: %s" % (traceback.format_exc()),
+                                "ERROR killing sessions: {}".format(traceback.format_exc()),
                             )
             # we are going to LOCK user sessions
             elif self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY] == cons.TK_CTRL_RES_L:
@@ -544,7 +545,7 @@ class timekprDaemon(dbus.service.Object):
                     # we are going lock user sessions
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'time is up, but user "%s" not active, not enforcing the lock' % (rUserName),
+                        'time is up, but user "{}" not active, not enforcing the lock'.format(rUserName),
                     )
                     # set restriction for repetitive lock
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
@@ -555,8 +556,9 @@ class timekprDaemon(dbus.service.Object):
                         # log
                         log.log(
                             cons.TK_LOG_LEVEL_INFO,
-                            "LOCK approaching in %s secs"
-                            % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])),
+                            "LOCK approaching in {} secs".format(
+                                str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])
+                            ),
                         )
                         # send messages only when certain time is left
                         if (
@@ -576,7 +578,7 @@ class timekprDaemon(dbus.service.Object):
                             # log lock
                             log.log(
                                 cons.TK_LOG_LEVEL_INFO,
-                                'time is up for user "%s", enforcing the LOCK' % (rUserName),
+                                'time is up for user "{}", enforcing the LOCK'.format(rUserName),
                             )
                             # lock computer
                             self._timekprUserList[rUserName].lockUserSessions()
@@ -595,7 +597,7 @@ class timekprDaemon(dbus.service.Object):
                     # we are going lock user sessions
                     log.log(
                         cons.TK_LOG_LEVEL_INFO,
-                        'time is up, but user "%s" not active, not enforcing the suspend' % (rUserName),
+                        'time is up, but user "{}" not active, not enforcing the suspend'.format(rUserName),
                     )
                     # set restriction for repetitive lock when suspending
                     self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
@@ -606,8 +608,9 @@ class timekprDaemon(dbus.service.Object):
                         # log
                         log.log(
                             cons.TK_LOG_LEVEL_INFO,
-                            "SUSPEND approaching in %s secs"
-                            % (str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])),
+                            "SUSPEND approaching in {} secs".format(
+                                str(self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_FCNTD])
+                            ),
                         )
                         # send messages only when certain time is left
                         if (
@@ -627,7 +630,7 @@ class timekprDaemon(dbus.service.Object):
                             # log suspend
                             log.log(
                                 cons.TK_LOG_LEVEL_INFO,
-                                'time is up for user "%s", enforcing the SUSPEND' % (rUserName),
+                                'time is up for user "{}", enforcing the SUSPEND'.format(rUserName),
                             )
                             # set restriction for repetitive lock when suspending
                             self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RTDEA] = cons.TK_CTRL_LCDEL
@@ -687,8 +690,9 @@ class timekprDaemon(dbus.service.Object):
             else:
                 log.log(
                     cons.TK_LOG_LEVEL_INFO,
-                    'WARN: unsupported restriction type "%s"'
-                    % (self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]),
+                    'WARN: unsupported restriction type "{}"'.format(
+                        self._timekprUserRestrictionList[rUserName][cons.TK_CTRL_RESTY]
+                    ),
                 )
 
             # decrease time for restrictions
@@ -698,7 +702,7 @@ class timekprDaemon(dbus.service.Object):
 
         log.log(
             cons.TK_LOG_LEVEL_INFO,
-            "RESTRICTIONS, completed with: %s" % (str(len(self._timekprUserRestrictionList) > 0)),
+            "RESTRICTIONS, completed with: {}".format(str(len(self._timekprUserRestrictionList) > 0)),
         )
 
         log.log(cons.TK_LOG_LEVEL_EXTRA_DEBUG, "finish user killer")
@@ -831,7 +835,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -868,7 +872,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -900,7 +904,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -936,7 +940,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -966,7 +970,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -997,7 +1001,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1028,7 +1032,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1061,7 +1065,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1089,7 +1093,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1117,7 +1121,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1151,7 +1155,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1184,7 +1188,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1217,7 +1221,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1250,7 +1254,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1280,7 +1284,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1310,7 +1314,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1339,7 +1343,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1373,7 +1377,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1400,7 +1404,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1431,7 +1435,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1458,7 +1462,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1485,7 +1489,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1512,7 +1516,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1541,7 +1545,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1568,7 +1572,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1597,7 +1601,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1624,7 +1628,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1652,7 +1656,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1682,7 +1686,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1708,7 +1712,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result
@@ -1736,7 +1740,7 @@ class timekprDaemon(dbus.service.Object):
             # logging
             log.log(
                 cons.TK_LOG_LEVEL_INFO,
-                "Unexpected ERROR (%s): %s" % (misc.whoami(), str(unexpectedException)),
+                "Unexpected ERROR ({}): {}".format(misc.whoami(), str(unexpectedException)),
             )
 
             # result

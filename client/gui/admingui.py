@@ -799,11 +799,11 @@ class timekprAdminGUI(object):
         # day format
         isDayFmt = pTotalSeconds >= cons.TK_LIMIT_PER_DAY and not pFormatDays
         # limit
-        limitDay = "%s:" % (str((time - cons.TK_DATETIME_START).days).rjust(2, "0")) if pFormatDays else ""
-        limitHr = "%s" % (str(24 if isDayFmt else time.hour).rjust(2, "0"))
-        limitMin = ":%s" % (str(0 if isDayFmt else time.minute).rjust(2, "0"))
-        limitSec = ":%s" % (str(0 if isDayFmt else time.second).rjust(2, "0")) if pFormatSecs else ""
-        limit = "%s%s%s%s" % (limitDay, limitHr, limitMin, limitSec)
+        limitDay = "{}:".format(str((time - cons.TK_DATETIME_START).days).rjust(2, "0")) if pFormatDays else ""
+        limitHr = "{}".format(str(24 if isDayFmt else time.hour).rjust(2, "0"))
+        limitMin = ":{}".format(str(0 if isDayFmt else time.minute).rjust(2, "0"))
+        limitSec = ":{}".format(str(0 if isDayFmt else time.second).rjust(2, "0")) if pFormatSecs else ""
+        limit = "{}{}{}{}".format(limitDay, limitHr, limitMin, limitSec)
         # value
         return limit
 
@@ -1102,7 +1102,9 @@ class timekprAdminGUI(object):
             # loop and print
             for rUser in userList:
                 # name
-                userName = "%s (%s)" % (rUser[0], rUser[1]) if (rUser[1] is not None and rUser[1] != "") else rUser[0]
+                userName = (
+                    "{} ({})".format(rUser[0], rUser[1]) if (rUser[1] is not None and rUser[1] != "") else rUser[0]
+                )
                 # determine maxlen
                 widthInChars = max(widthInChars, len(userName) - 3)
                 # add user
@@ -1244,7 +1246,7 @@ class timekprAdminGUI(object):
                         if rKey == "TIME_SPENT_DAY":
                             # spent
                             timeSpent = cons.TK_DATETIME_START + timedelta(seconds=abs(rValue))
-                            timeSpentStr = "%s:%s:%s:%s" % (
+                            timeSpentStr = "{}:{}:{}:{}".format(
                                 str((timeSpent - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeSpent.hour).rjust(2, "0"),
                                 str(timeSpent.minute).rjust(2, "0"),
@@ -1256,7 +1258,7 @@ class timekprAdminGUI(object):
                         elif rKey == "TIME_SPENT_WEEK":
                             # spent week
                             timeSpentWeek = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeSpentWeekStr = "%s:%s:%s:%s" % (
+                            timeSpentWeekStr = "{}:{}:{}:{}".format(
                                 str((timeSpentWeek - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeSpentWeek.hour).rjust(2, "0"),
                                 str(timeSpentWeek.minute).rjust(2, "0"),
@@ -1268,7 +1270,7 @@ class timekprAdminGUI(object):
                         elif rKey == "TIME_SPENT_MONTH":
                             # spent month
                             timeSpentMonth = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeSpentMonthStr = "%s:%s:%s:%s" % (
+                            timeSpentMonthStr = "{}:{}:{}:{}".format(
                                 str((timeSpentMonth - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeSpentMonth.hour).rjust(2, "0"),
                                 str(timeSpentMonth.minute).rjust(2, "0"),
@@ -1281,7 +1283,7 @@ class timekprAdminGUI(object):
                         elif rKey == "TIME_LEFT_DAY":
                             # balance
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}:{}".format(
                                 str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
@@ -1294,7 +1296,7 @@ class timekprAdminGUI(object):
                         elif rKey == "PLAYTIME_LEFT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}".format(
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
                                 str(timeLeft.second).rjust(2, "0"),
@@ -1306,7 +1308,7 @@ class timekprAdminGUI(object):
                         elif rKey == "PLAYTIME_SPENT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}".format(
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
                                 str(timeLeft.second).rjust(2, "0"),
@@ -1319,7 +1321,7 @@ class timekprAdminGUI(object):
                         if rKey == "ACTUAL_TIME_LEFT_CONTINUOUS":
                             # total left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}:{}".format(
                                 str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
@@ -1332,7 +1334,7 @@ class timekprAdminGUI(object):
                         elif rKey == "ACTUAL_TIME_INACTIVE_SESSION":
                             # total left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}:{}".format(
                                 str((timeLeft - cons.TK_DATETIME_START).days).rjust(2, "0"),
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
@@ -1345,7 +1347,7 @@ class timekprAdminGUI(object):
                         elif rKey == "ACTUAL_PLAYTIME_LEFT_DAY":
                             # PlayTime left
                             timeLeft = cons.TK_DATETIME_START + timedelta(seconds=rValue)
-                            timeLeftStr = "%s:%s:%s" % (
+                            timeLeftStr = "{}:{}:{}".format(
                                 str(timeLeft.hour).rjust(2, "0"),
                                 str(timeLeft.minute).rjust(2, "0"),
                                 str(timeLeft.second).rjust(2, "0"),
@@ -2159,7 +2161,7 @@ class timekprAdminGUI(object):
             if lockoutType == cons.TK_CTRL_RES_W
             else "23"
         )
-        interval = "%s;%s" % (hrFrom, hrTo)
+        interval = "{};{}".format(hrFrom, hrTo)
         value = (lockoutType, hrFrom, hrTo)
         changeControl[control] = {
             "st": lockoutType != self._tkSavedCfg["timeLockoutType"]
@@ -2697,7 +2699,7 @@ class timekprAdminGUI(object):
                         changeCnt += 1
                         # set internal state
                         self._tkSavedCfg["timeLockoutType"] = rVal["val"][0]
-                        self._tkSavedCfg["timeWakeInterval"] = "%s;%s" % (
+                        self._tkSavedCfg["timeWakeInterval"] = "{};{}".format(
                             rVal["val"][1],
                             rVal["val"][2],
                         )
@@ -2735,8 +2737,8 @@ class timekprAdminGUI(object):
 
     def addElementToList(self, pName):
         """Add tracked session"""
-        lstSt = self._timekprAdminFormBuilder.get_object("%sLS" % (pName))
-        lstTw = self._timekprAdminFormBuilder.get_object("%sTreeView" % (pName))
+        lstSt = self._timekprAdminFormBuilder.get_object("{}LS".format(pName))
+        lstTw = self._timekprAdminFormBuilder.get_object("{}TreeView".format(pName))
         lstLen = len(lstSt)
 
         # check if the last one is not empty (no need to add more empty rows)
@@ -2752,14 +2754,14 @@ class timekprAdminGUI(object):
     def removeElementFromList(self, pName):
         """Remove tracked session"""
         # defaults
-        elemIdx = self.getSelectedConfigElement("%sTreeView" % (pName))
+        elemIdx = self.getSelectedConfigElement("{}TreeView".format(pName))
         rIdx = 0
         # remove selected item
-        for rIt in self._timekprAdminFormBuilder.get_object("%sLS" % (pName)):
+        for rIt in self._timekprAdminFormBuilder.get_object("{}LS".format(pName)):
             # check what to remove
             if elemIdx == rIdx:
                 # remove
-                self._timekprAdminFormBuilder.get_object("%sLS" % (pName)).remove(rIt.iter)
+                self._timekprAdminFormBuilder.get_object("{}LS".format(pName)).remove(rIt.iter)
                 # this is it
                 break
             # count further

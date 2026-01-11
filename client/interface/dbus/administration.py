@@ -108,8 +108,7 @@ class timekprAdminConnector(object):
         if self._timekprUserAdminDbusInterface is None or self._timekprAdminDbusInterface is None:
             if self._retryCountLeft > 0 and not pTryOnce:
                 log.consoleOut(
-                    "connection failed, %i attempts left, will retry in %i seconds"
-                    % (self._retryCountLeft, self._retryTimeoutSecs)
+                    f"connection failed, {self._retryCountLeft} attempts left, will retry in {self._retryTimeoutSecs} seconds"
                 )
                 self._retryCountLeft -= 1
 
@@ -137,12 +136,12 @@ class timekprAdminConnector(object):
         else:
             result = -1
             message = msg.getTranslation("TK_MSG_UNEXPECTED_ERROR") % (
-                ('"%s" in "%s.%s"') % (pExceptionStr, pFPath, pFName)
+                ('"{}" in "{}.{}"').format(pExceptionStr, pFPath, pFName)
             )
         # log error
         log.log(
             cons.TK_LOG_LEVEL_INFO,
-            'ERROR: "%s" in "%s.%s"' % (pExceptionStr, pFPath, pFName),
+            'ERROR: "{}" in "{}.{}"'.format(pExceptionStr, pFPath, pFName),
         )
         # result
         return result, message
