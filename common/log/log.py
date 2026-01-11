@@ -1,63 +1,86 @@
 """
-Created on Aug 28, 2018
+Logging module for timekpr-next.
 
+This module provides logging functionality for the application,
+supporting both file and console output.
+
+Created on Aug 28, 2018
 @author: mjasnik
+
+Type hints added as part of Milestone 1 modernization.
 """
 
-# imports
-from datetime import datetime
+from __future__ import annotations
+
 import os
+from datetime import datetime
+from typing import Any
 
 # timekpr imports
 from timekpr.common.constants import constants as cons
 
-# default logging
-_LOG_LEVEL = cons.TK_LOG_LEVEL_INFO
-# logging to file
-_LOG_FILE = None
-# logging buffer (before we know where to put log file)
-_LOG_PEND_EVT_CNT = 0
-_LOG_PEND_FLUSH_CNT = 0
-_LOG_BUFFER = []
+# Module-level state variables
+_LOG_LEVEL: int = cons.TK_LOG_LEVEL_INFO
+_LOG_FILE: str | None = None
+_LOG_PEND_EVT_CNT: int = 0
+_LOG_PEND_FLUSH_CNT: int = 0
+_LOG_BUFFER: list[str] = []
 
 
-# log names
-def _getLogFileName(pWho, pUserName):
-    """Get log file"""
-    # log file
-    logFile = (
-        cons.TK_LOG_FILE_CLIENT
-        if pWho == cons.TK_LOG_OWNER_CLIENT
-        else (
-            cons.TK_LOG_FILE_ADMIN
-            if pWho == cons.TK_LOG_OWNER_ADMIN
-            else (cons.TK_LOG_FILE_ADMIN_SU if pWho == cons.TK_LOG_OWNER_ADMIN_SU else cons.TK_LOG_FILE)
-        )
-    )
-    # replace user in log file
+def _getLogFileName(pWho: int, pUserName: str) -> str:
+    """Get the log file name based on the log owner type.
+
+    Args:
+        pWho: The log owner type (TK_LOG_OWNER_SRV, TK_LOG_OWNER_CLIENT, etc.).
+        pUserName: The username to include in the log file name.
+
+    Returns:
+        The log file name with the username substituted.
+    """
+    if pWho == cons.TK_LOG_OWNER_CLIENT:
+        logFile = cons.TK_LOG_FILE_CLIENT
+    elif pWho == cons.TK_LOG_OWNER_ADMIN:
+        logFile = cons.TK_LOG_FILE_ADMIN
+    elif pWho == cons.TK_LOG_OWNER_ADMIN_SU:
+        logFile = cons.TK_LOG_FILE_ADMIN_SU
+    else:
+        logFile = cons.TK_LOG_FILE
+
     return logFile.replace(cons.TK_LOG_USER, pUserName, 1)
 
 
-def _output(pText):
-    """Print to console and/or file"""
+def _output(pText: str) -> None:
+    """Print to console and/or buffer for file output.
+
+    Args:
+        pText: The text to output.
+    """
     global _LOG_FILE, _LOG_PEND_EVT_CNT, _LOG_BUFFER
 
-    # format text
-    logText = "%s: %s" % (datetime.now().strftime(cons.TK_LOG_DATETIME_FORMAT), pText)
+    # format text with timestamp
+    logText = f"{datetime.now().strftime(cons.TK_LOG_DATETIME_FORMAT)}: {pText}"
     # prepare a line for file
-    _LOG_BUFFER.append("%s\n" % (logText))
+    _LOG_BUFFER.append(f"{logText}\n")
 
     # in development mode, we spit out in console as well
     if cons.TK_DEV_ACTIVE:
         print(logText)
+
     # log only if enough calls are passed to log
     if _LOG_PEND_EVT_CNT >= cons.TK_LOG_AUTO_FLUSH_EVT_CNT:
         # write buffers to log file
         flushLogFile()
 
 
-def setLogging(pLogLevel, pLogDir, pWho, pUserName):
-    """Set up logging (this function expects 4 tuples: log level, log directory, log owner and username"""
+def setLogging(pLogLevel: int, pLogDir: str, pWho: int, pUserName: str) -> None:
+    """Set up logging configuration.
+
+    Args:
+        pLogLevel: The log level (TK_LOG_LEVEL_NONE, TK_LOG_LEVEL_INFO, etc.).
+        pLogDir: The directory where log files will be stored.
+        pWho: The log owner type.
+        pUserName: The username for the log file.
+    """
     global _LOG_FILE
     # set up level
     setLogLevel(pLogLevel)
@@ -65,37 +88,56 @@ def setLogging(pLogLevel, pLogDir, pWho, pUserName):
     _LOG_FILE = os.path.join(pLogDir, _getLogFileName(pWho, pUserName))
 
 
-def isLoggingActive():
-    """Is debug enabled"""
+def isLoggingActive() -> bool:
+    """Check if logging is active (log file is configured).
+
+    Returns:
+        True if logging is active, False otherwise.
+    """
     global _LOG_FILE
-    # check whether debug is enabled
     return _LOG_FILE is not None
 
 
-def isDebugEnabled(pDebugLevel=cons.TK_LOG_LEVEL_DEBUG):
-    """Is debug enabled"""
+def isDebugEnabled(pDebugLevel: int = cons.TK_LOG_LEVEL_DEBUG) -> bool:
+    """Check if debug logging is enabled at the specified level.
+
+    Args:
+        pDebugLevel: The debug level to check against.
+
+    Returns:
+        True if the current log level allows the specified debug level.
+    """
     global _LOG_LEVEL
-    # check whether debug is enabled
-    if pDebugLevel <= _LOG_LEVEL:
-        return True
+    return pDebugLevel <= _LOG_LEVEL
 
 
-def getLogLevel():
-    """Return log level"""
+def getLogLevel() -> int:
+    """Get the current log level.
+
+    Returns:
+        The current log level.
+    """
     global _LOG_LEVEL
-    # return
     return _LOG_LEVEL
 
 
-def setLogLevel(pLvl):
-    """Set up log level"""
+def setLogLevel(pLvl: int) -> None:
+    """Set the log level.
+
+    Args:
+        pLvl: The new log level.
+    """
     global _LOG_LEVEL
-    # set
     _LOG_LEVEL = pLvl
 
 
-def log(pLvl, pText):
-    """Print to console"""
+def log(pLvl: int, pText: str) -> None:
+    """Log a message at the specified level.
+
+    Args:
+        pLvl: The log level for this message.
+        pText: The message to log.
+    """
     global _LOG_LEVEL, _LOG_PEND_EVT_CNT
     # check debug level and output
     if pLvl <= _LOG_LEVEL:
@@ -105,40 +147,39 @@ def log(pLvl, pText):
         _output(pText)
 
 
-def autoFlushLogFile():
-    """This will flush the log file to file"""
-    # iport globals
+def autoFlushLogFile() -> None:
+    """Automatically flush the log file based on poll time.
+
+    This should be called periodically to ensure logs are written.
+    """
     global _LOG_PEND_FLUSH_CNT
-    # reset flush
     _LOG_PEND_FLUSH_CNT += 1
 
     # when the time has come, just flush the log file
     if _LOG_PEND_FLUSH_CNT >= cons.TK_POLLTIME:
-        # flush the log
         flushLogFile()
 
 
-def flushLogFile():
-    """This will flush the log file to file"""
-    # iport globals
+def flushLogFile() -> None:
+    """Flush the log buffer to the log file."""
     global _LOG_FILE, _LOG_BUFFER, _LOG_PEND_EVT_CNT, _LOG_PEND_FLUSH_CNT
-    # we can only flush if there is a file
+
+    # we can only flush if there is a file and buffer has content
     if _LOG_FILE is not None and len(_LOG_BUFFER) > 0:
         try:
-            # open log file
             with open(_LOG_FILE, "a") as logFile:
-                # write whole buffer to log file
                 logFile.writelines(_LOG_BUFFER)
-                # reset
                 _LOG_PEND_EVT_CNT = 0
                 _LOG_PEND_FLUSH_CNT = 0
                 _LOG_BUFFER.clear()
         except Exception as ex:
-            # spit out to console
-            consoleOut("ERROR, CAN NOT WRITE TO LOG DUE TO:\n%s" % (ex))
+            consoleOut(f"ERROR, CAN NOT WRITE TO LOG DUE TO:\n{ex}")
 
 
-def consoleOut(*args):
-    """Print everything passed to console"""
-    # currently just output the stuff
+def consoleOut(*args: Any) -> None:
+    """Print everything passed to console.
+
+    Args:
+        *args: Arguments to print.
+    """
     print(*args)
