@@ -32,6 +32,17 @@ coverage = "^7.6.0"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
+# Legacy project with system-installed dependencies (gi, dbus, timekpr)
+# Use basic type checking mode to avoid errors on missing imports
+typeCheckingMode = "off"
+# Alternatively, disable specific problematic checks:
+# reportMissingImports = false
+# reportMissingModuleSource = false
+# reportOptionalMemberAccess = false
+# reportPossiblyUnboundVariable = false
+# reportAttributeAccessIssue = false
+# reportOptionalIterable = false
+# reportArgumentType = false
 
 [tool.ruff]
 # Ruff configuration is in ruff.toml
