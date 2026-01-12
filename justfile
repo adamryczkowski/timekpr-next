@@ -163,3 +163,14 @@ clean:
     set -euo pipefail
     rm -rf build/ dist/ .pytest_cache/ .coverage* htmlcov/ .ruff_cache/ .mypy_cache/
     find . -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+# Build .deb package from the debian/timekpr-next directory
+
+# Uses dpkg-deb to create a Debian package. The package is placed in the debian/ directory.
+package:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "==> Building .deb package"
+    dpkg-deb --root-owner-group --build debian/timekpr-next debian/
+    echo "==> Package built successfully:"
+    ls -la debian/*.deb

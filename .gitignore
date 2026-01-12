@@ -28,3 +28,4 @@ debian/*.debhelper.log
 debian/*.debhelper
 debian/*.substvars
 debian/timekpr-next/
+debian/*.deb
